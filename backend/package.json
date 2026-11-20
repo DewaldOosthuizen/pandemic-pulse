@@ -1,0 +1,63 @@
+{
+  "name": "covid19-hub-backend",
+  "version": "2026.9.8",
+  "main": "src/app/app.ts",
+  "engines": {
+    "node": "^24",
+    "npm": "^10 || ^11"
+  },
+  "scripts": {
+    "test": "jest --config jest.config.js --coverage",
+    "test:watch": "jest --config jest.config.js --watch",
+    "build": "tsc",
+    "start:dev": "nodemon --watch src src/app/app.ts",
+    "start": "node ./dist/app.js",
+    "lint": "eslint 'src/**/*.ts'",
+    "lint:fix": "eslint 'src/**/*.ts' --fix",
+    "format": "prettier --write 'src/**/*.ts'",
+    "format:check": "prettier --check 'src/**/*.ts'",
+    "ci:full": "npm run lint:fix && npm run lint && npm run format && npm run format:check && npm run test"
+  },
+  "private": true,
+  "author": "Dewald Oosthuizen",
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/analytics": "2.0.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
+    "envalid": "^8.2.0",
+    "express": "5.2.1",
+    "express-rate-limit": "8.6.0",
+    "helmet": "8.3.0",
+    "node-schedule": "^2.1.1",
+    "rate-limit-redis": "5.0.0",
+    "redis": "6.1.0",
+    "typescript-logging": "^2.1.0",
+    "typescript-logging-category-style": "^2.1.0",
+    "typescript-logging-log4ts-style": "^2.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.6",
+    "@types/jest": "30.0.0",
+    "@types/nock": "11.1.0",
+    "@types/node": "^26.1.1",
+    "@types/node-schedule": "^2.1.6",
+    "@types/supertest": "7.2.0",
+    "@typescript-eslint/eslint-plugin": "8.64.0",
+    "@typescript-eslint/parser": "8.64.0",
+    "eslint": "10.7.0",
+    "eslint-config-prettier": "10.1.8",
+    "globals": "17.7.0",
+    "jest": "30.4.2",
+    "nock": "14.0.16",
+    "nodemon": "^3.0.3",
+    "prettier": "3.9.5",
+    "supertest": "7.2.2",
+    "ts-jest": "29.4.11",
+    "ts-node": "^10.9.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.64.0"
+  }
+}

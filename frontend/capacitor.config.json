@@ -1,0 +1,14 @@
+{
+  "appId": "com.pandemicpulse.ionic",
+  "appName": "pandemicpulse",
+  "bundledWebRuntime": false,
+  "npmClient": "npm",
+  "webDir": "dist",
+  "linuxAndroidStudioPath": "/home/dewald/Dewald/Programs/Apps/android-studio/bin/studio.sh",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  },
+  "cordova": {}
+}

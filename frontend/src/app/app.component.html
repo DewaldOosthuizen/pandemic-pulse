@@ -1,0 +1,29 @@
+<ion-app>
+  <ion-header class="app-header">
+    <ion-toolbar class="app-toolbar" color="primary">
+      <ion-img
+        slot="start"
+        src="../assets/icon/favicon.png"
+        style="width: 60px; height: 40px; cursor: pointer;"
+        (click)="navigateToHome()"
+        class="app-logo"
+        aria-label="Pandemic Pulse home">
+      </ion-img>
+      <ion-title class="content content--text-center app-title" (click)="navigateToHome()">
+        Pandemic Pulse
+      </ion-title>
+
+      <ion-buttons slot="primary">
+        <ion-button (click)="navigateToSettings()" aria-label="Open settings">
+          <ion-icon name="settings" slot="icon-only"></ion-icon>
+        </ion-button>
+        <ion-button (click)="navigateToDonations()" aria-label="Open donations">
+          <ion-icon name="heart" slot="icon-only" style="color: indianred;"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+  <app-privacy-consent-banner></app-privacy-consent-banner>
+  <ion-router-outlet id="main"></ion-router-outlet>
+  <app-footer></app-footer>
+</ion-app>

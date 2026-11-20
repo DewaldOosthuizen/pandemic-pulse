@@ -1,0 +1,7 @@
+{
+  "name": "covid19-hub-backend",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "custom"
+}

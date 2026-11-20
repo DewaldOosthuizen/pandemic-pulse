@@ -1,0 +1,31 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "npm",
+			"fileName": "package.json",
+			"isDefault": false,
+			"name": "build:vercel",
+			"path": "package.json",
+			"pathAbs": "/home/dewald/Workspace/personal/github/covid19-hub-ionic/package.json",
+			"project": "covid19-hub-ionic",
+			"script": "build:vercel",
+			"scriptFile": false,
+			"takesArgs": false,
+			"taskFileId": "",
+			"taskItemId": "",
+			"te": true,
+			"problemMatcher": [],
+			"label": "npm: build:vercel for local",
+			"options": {
+				"env": {
+					"DEPLOY_TARGET": "VERCEL",
+					"SITE_URL": "http://localhost:4203",
+					"CANONICAL_URL": "http://localhost:4203",
+					"BACKEND_BASE_URL": "http://localhost:8080",
+					"ROBOTS_INDEXABLE": "false"
+				}
+			}
+		}
+	]
+}

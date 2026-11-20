@@ -1,0 +1,29 @@
+<!-- Heading -->
+<ion-header>
+  <ion-toolbar>
+     <ion-title class="content content--text-center">
+        Stats
+      </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content fullscreen>
+
+  <div class="block-center">
+    <div class="container">
+      <div>
+        <app-inspirational-quote></app-inspirational-quote>
+        <div>
+          <app-global-stats></app-global-stats>
+          <br>
+          <br>
+          <app-continent-stats [loading]="loadingContinentStats"></app-continent-stats>
+          <br>
+          <br>
+          <app-country-stats [loading]="loadingCountryStats"></app-country-stats>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</ion-content>

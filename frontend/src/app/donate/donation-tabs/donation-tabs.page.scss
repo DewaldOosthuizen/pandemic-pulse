@@ -1,0 +1,86 @@
+/* Donation Tabs Page — comprehensive styling */
+
+.donate-tab-content {
+  padding: 1rem;
+}
+
+.donate-section-header {
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--color-primary);
+  }
+}
+
+.donate-card-block {
+  margin-bottom: 1rem;
+
+  ion-card {
+    --background: var(--color-surface);
+    --color: var(--color-text);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin: 0;
+
+    ion-card-header {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--color-border);
+
+      ion-card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      ion-card-subtitle {
+        font-size: 0.75rem;
+        color: var(--color-muted);
+        margin-top: 0.25rem;
+      }
+    }
+
+    ion-card-content {
+      padding: 1rem;
+
+      p {
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 0.75rem;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+
+    ion-card-image {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: 140px;
+      object-fit: cover;
+    }
+  }
+
+  .donate-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0 1rem 1rem;
+  }
+}
+
+.donate-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1rem;
+
+  @media (min-width: 700px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

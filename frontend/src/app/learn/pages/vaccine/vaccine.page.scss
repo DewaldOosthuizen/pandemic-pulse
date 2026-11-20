@@ -1,0 +1,49 @@
+.learn-page {
+  padding: 1rem;
+}
+
+.learn-loading {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.learn-section > * + * {
+  margin-top: 1.25rem;
+}
+
+.learn-heading {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.section-subhead {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.learn-body,
+.vaccine-summary {
+  line-height: 1.6;
+}
+
+.vaccine-summary a {
+  color: var(--color-accent);
+}
+
+.vaccine-summary ul {
+  padding-left: 1.25rem;
+}
+
+.vaccine-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+.learn-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--color-muted);
+}

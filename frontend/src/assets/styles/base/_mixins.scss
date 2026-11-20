@@ -1,0 +1,36 @@
+@mixin smallScreen {
+    @media (min-width: 700px) {
+        @content;
+    }
+}
+
+@mixin mediumScreen {
+    @media (min-width: 1000px) {
+        @content;
+    }
+}
+
+@mixin largeScreen {
+    @media (min-width: 1200px) {
+        @content;
+    }
+}
+
+@mixin fixed-center-x-y {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+@mixin inline-center-x-y {
+	display: inline block;
+	text-align: center;
+	margin-left: auto !important;
+	margin-right: auto !important;
+}
+
+@mixin scroll-h {
+	overflow: auto;
+	white-space: nowrap;
+}

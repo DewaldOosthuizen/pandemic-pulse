@@ -1,0 +1,13 @@
+
+<div>
+  @if (!selectedQuote.loaded) {
+    <ion-spinner name="dots"></ion-spinner>
+  } @else if (selectedQuote.error) {
+    <p class="quote-error">Unable to load a quote right now. Try again later.</p>
+  } @else if (selectedQuote.loaded && selectedQuote.text) {
+    <blockquote class="block-center">
+      {{selectedQuote.text}}
+      <i>{{selectedQuote.author}}</i>
+    </blockquote>
+  }
+</div>

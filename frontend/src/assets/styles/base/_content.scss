@@ -1,0 +1,54 @@
+.content {
+
+    &--color-danger-primary {
+        color: var(--ion-color-danger);
+    }
+
+    &--ion-color-medium {
+        color: var(--ion-color-medium);
+    }
+
+    &--color-danger-secondary {
+        color: var(--ion-color-danger-shade);
+    }
+
+    &--color-warning-primary {
+        color: var(--ion-color-warning);
+    }
+
+    &--color-warning-secondary {
+        color: var(--ion-color-warning-shade);
+    }
+
+    &--color-success-primary {
+        color: var(--ion-color-success);
+    }
+
+    &--color-success-secondary {
+        color: var(--ion-color-success-shade);
+    }
+
+    &--color-critical {
+        color: var(--ion-color-critical);
+    }
+
+    &--color-active {
+        color: var(--ion-color-active);
+    }
+
+    &--color-test {
+        color: var(--ion-color-success-tint);
+    }
+
+    &--text-center {
+        text-align: center;
+    }
+
+    &--text-left {
+        text-align: left;
+    }
+
+    &--text-right {
+        text-align: right;
+    }
+}

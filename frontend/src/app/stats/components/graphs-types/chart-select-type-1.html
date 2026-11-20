@@ -1,0 +1,13 @@
+<div class="chart-selector-padding">
+  <ion-segment (ionChange)="toggleView($event)" [value]="view">
+    <ion-segment-button value="line">
+      <label>Line</label>
+    </ion-segment-button>
+    <ion-segment-button value="bar">
+      <label>Bar</label>
+    </ion-segment-button>
+    <ion-segment-button value="radar">
+      <label>Radar</label>
+    </ion-segment-button>
+  </ion-segment>
+</div>

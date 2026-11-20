@@ -1,0 +1,35 @@
+# Allow all crawlers access to all content
+User-agent: *
+Allow: /
+
+# Specific guidelines for major search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+# Disallow access to private or dynamic content
+Disallow: /api/
+Disallow: /admin/
+Disallow: /*.json$
+Disallow: /*?*utm_*
+Disallow: /*?*fbclid*
+
+# Allow access to static assets
+Allow: /assets/
+Allow: /*.css
+Allow: /*.js
+Allow: /*.png
+Allow: /*.jpg
+Allow: /*.svg
+Allow: /*.ico
+
+# Crawl-delay (optional)
+Crawl-delay: 1
+
+# Sitemap location
+Sitemap: #{CANONICAL_URL}#/sitemap.xml

@@ -1,0 +1,46 @@
+<ion-content>
+
+  <div class="learn-page">
+    @if (loading) {
+      <div class="learn-loading">
+        <ion-spinner name="lines" color="primary"></ion-spinner>
+      </div>
+    }
+
+    <div [hidden]="loading" class="learn-section">
+      <h1 class="learn-heading">Vaccine</h1>
+
+      @if (vaccinePayload && vaccinePayload.data) {
+        <div class="vaccine-summary">
+          <p>Total Candidates: {{vaccinePayload.totalCandidates}}</p>
+          <p>Source: <a href="{{vaccinePayload.source}}" target="_blank">{{vaccinePayload.source}}</a></p>
+
+          <div class="vaccine-phases">
+            <h2 class="section-subhead">Phases</h2>
+            <ul>
+              @for (phase of vaccinePayload.phases; track phase.phase) {
+                <li>
+                  <p>
+                    {{phase.phase}}, Candidates: {{phase.candidates}}
+                  </p>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div class="vaccine-grid">
+            @for (vaccine of vaccinePayload.data; track vaccine.candidate) {
+              <app-vaccine-card [vaccineDataPayload]="vaccine">
+              </app-vaccine-card>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="learn-empty">
+          <p>No results...</p>
+        </div>
+      }
+    </div>
+  </div>
+
+</ion-content>

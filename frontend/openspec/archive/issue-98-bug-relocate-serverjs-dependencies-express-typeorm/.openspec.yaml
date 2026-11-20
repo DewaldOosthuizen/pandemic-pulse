@@ -1,0 +1,27 @@
+schema: spec-driven
+created: 2026-05-30
+
+id: issue-98-bug-relocate-serverjs-dependencies-express-typeorm
+title: "BUG: Relocate server.js dependencies (express, typeorm) to devDependencies"
+issue: 98
+repository: DewaldOosthuizen/covid19-hub-ionic
+priority: high
+category: security / dependency hygiene
+
+summary: >
+  Move `express` from `dependencies` to `devDependencies` in package.json.
+  Remove `typeorm` entirely — it is not used anywhere in the frontend source tree.
+  `@types/express` is already correctly placed in `devDependencies` and requires no change.
+  These corrections reduce the production Docker image attack surface and eliminate
+  unnecessary CVE exposure from packages that are never invoked at runtime.
+
+affected_files:
+  - path: package.json
+    reason: Move express, remove typeorm from dependencies section
+  - path: server.js
+    reason: Verify-only — no code change required; express import is local-dev only
+
+out_of_scope:
+  - Dockerfile changes (npm ci --omit=dev will automatically exclude devDependencies after fix)
+  - Any Angular source changes
+  - Adding or removing npm scripts

@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "totalResults": 1,
+  "articles": [
+    {
+      "title": "COVID-19 Update",
+      "url": "https://example.com/covid-update",
+      "publishedAt": "2023-01-01T00:00:00Z"
+    }
+  ]
+}

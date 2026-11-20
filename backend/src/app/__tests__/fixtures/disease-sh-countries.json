@@ -1,0 +1,8 @@
+[
+  {
+    "country": "USA",
+    "cases": 100000000,
+    "deaths": 1000000,
+    "recovered": 95000000
+  }
+]

@@ -1,0 +1,27 @@
+@use './mixins' as *;
+
+.container {
+	display: inline-block;
+	margin: auto;
+	width: 98%;
+
+	@include smallScreen {
+		width: 90%
+	}
+
+	@include mediumScreen {
+		width: 800px;
+	}
+
+	@include largeScreen {
+		width: 1000px;
+	}
+}
+
+.block-center {
+	@include inline-center-x-y;
+}
+
+.scroll-h {
+	@include scroll-h;
+}

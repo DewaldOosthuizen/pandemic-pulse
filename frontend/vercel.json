@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "framework": null,
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "dist/browser",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.pandemicpulse.ostaranova.com" }],
+      "destination": "https://pandemicpulse.ostaranova.com/$1",
+      "permanent": true
+    }
+  ]
+}

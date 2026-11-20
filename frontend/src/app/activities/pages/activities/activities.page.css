@@ -1,0 +1,17 @@
+.activities-page {
+  padding: 1rem;
+}
+
+.activities-page > * + * {
+  margin-top: 1.25rem;
+}
+
+.generate-button {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .generate-button {
+    width: auto;
+  }
+}

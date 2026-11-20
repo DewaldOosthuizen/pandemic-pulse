@@ -1,0 +1,17 @@
+schema: spec-driven
+issue: 88
+title: "Fix: @types/chart.js v2 type definitions conflict with chart.js v4 runtime"
+created: 2026-05-29
+status: proposed
+category: dependency-upgrade
+affected_files:
+  - package.json
+  - src/app/stats/service/stats.service.ts
+  - src/app/stats/components/continent-graphs/continent-graphs.component.ts
+  - src/app/stats/components/country-stats/country-stats.component.ts
+acceptance_criteria:
+  - "@types/chart.js removed from package.json devDependencies"
+  - "ng build --configuration=production succeeds without errors"
+  - "ng test passes"
+  - "No any casts required for Chart.js API usage in chart-related files"
+  - "TSConfig strict mode reports no new errors in chart-related files"

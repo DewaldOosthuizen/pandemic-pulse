@@ -1,0 +1,12 @@
+schema: spec-driven
+issue: 71
+title: "BUG: Fix incorrect mock payload shape in quote route tests causing false-passing assertions"
+created: 2026-05-29
+status: proposed
+priority: high
+repository: DewaldOosthuizen/covid19-hub-backend
+affected_files:
+  - src/app/__tests__/quoteRoutes.test.ts
+  - src/app/routes/quotes/quoteRoutes.ts
+category: bug-fix
+type: test-correctness

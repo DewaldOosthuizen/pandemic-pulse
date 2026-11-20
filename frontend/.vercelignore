@@ -1,0 +1,4 @@
+# server.js is an Express server used for Azure App Service / Docker deployments only.
+# Exclude it so Vercel does not auto-detect this project as a Node.js app
+# and attempt to bundle the Express server as a serverless function.
+server.js

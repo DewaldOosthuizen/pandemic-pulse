@@ -1,0 +1,30 @@
+.learn-page {
+  padding: 1rem;
+}
+
+.learn-loading {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.learn-section > * + * {
+  margin-top: 1.25rem;
+}
+
+.learn-heading {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.learn-body {
+  line-height: 1.6;
+}
+
+.learn-body ul {
+  padding-left: 1.25rem;
+}
+
+.learn-body ion-button {
+  margin-top: 0.75rem;
+}

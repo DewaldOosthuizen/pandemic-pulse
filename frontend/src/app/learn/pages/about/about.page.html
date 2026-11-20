@@ -1,0 +1,67 @@
+<ion-content>
+
+  <div class="learn-page">
+    @if (loading) {
+      <div class="learn-loading">
+        <ion-spinner name="lines" color="primary"></ion-spinner>
+      </div>
+    }
+
+    <div [hidden]="loading" class="learn-section">
+      <h1 class="learn-heading">About COVID-19</h1>
+
+      <div class="learn-body">
+        <p>
+          COVID-19 is the disease caused by the new coronavirus that emerged in
+          China in December 2019. COVID-19 can be severe and in
+          some cases cause death.
+        </p>
+        <p>
+          As of now, researchers know that the new coronavirus is spread through
+          droplets released into the air when an infected person coughs or
+          sneezes. The droplets generally do not travel more than a few feet,
+          this
+          is
+          why physical distancing is effective in preventing the spread.
+        </p>
+        <p>
+          Symptoms of the virus appear within 14 days of exposure to the virus.
+        </p>
+
+        <p>COVID-19 symptoms include:</p>
+        <ul>
+          <li>Cough</li>
+          <li>Fever or chills</li>
+          <li>Shortness of breath or difficulty breathing</li>
+          <li>Muscle or body aches</li>
+          <li>Sore throat</li>
+          <li>New loss of taste or smell</li>
+          <li>Diarrhea</li>
+          <li>Headache</li>
+          <li>Fatigue</li>
+          <li>Nausea or vomiting</li>
+          <li>Congestion or runny nose</li>
+        </ul>
+
+        <p>
+          In rare cases, COVID-19 can lead to severe respiratory problems,
+          kidney
+          failure or death.
+        </p>
+
+        <p>
+          If you would like to stay up to date with information regarding
+          COVID-19 then please visit World Health Organization (WHO).
+        </p>
+
+        <ion-button
+          color="primary"
+          target="_blank"
+          href="https://www.who.int/emergencies/diseases/novel-coronavirus-2019/events-as-they-happen">
+          Go to WHO
+        </ion-button>
+      </div>
+    </div>
+  </div>
+
+</ion-content>

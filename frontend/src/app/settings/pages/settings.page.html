@@ -1,0 +1,17 @@
+<ion-content fullscreen>
+  <ion-header>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-button (click)="router.navigate(['/tabs/stats'])">
+          <ion-icon name="arrow-back" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+      <ion-title class="content content--text-center page-toolbar-title">Settings</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="settings-container">
+    <div class="header header--primary">Settings</div>
+    <app-toggle-theme-button></app-toggle-theme-button>
+  </div>
+</ion-content>

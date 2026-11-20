@@ -1,0 +1,16 @@
+# Dependencies and generated output
+**/node_modules/
+**/dist/
+**/coverage/
+**/.angular/
+**/.generated/
+
+# Local configuration and credentials
+**/.env
+**/.env.*
+!**/.env.example
+**/.vercel/
+
+# Tool output
+*.log
+.DS_Store

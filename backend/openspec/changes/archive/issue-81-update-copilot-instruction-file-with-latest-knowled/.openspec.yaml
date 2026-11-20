@@ -1,0 +1,9 @@
+schema: spec-driven
+issue: 81
+title: Update Copilot instruction file with latest knowledge about the project
+created: 2026-05-27
+status: proposed
+repository: DewaldOosthuizen/covid19-hub-backend
+files_affected:
+  - .github/copilot-instructions.md   # create (does not currently exist)
+  - README.md                          # update to reflect accurate current state

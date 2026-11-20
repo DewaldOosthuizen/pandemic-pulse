@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-08-31
+slug: fix-nested-toolbar-layout
+parents:
+  - phase-3-theme-chart-improvements

@@ -1,0 +1,39 @@
+
+.generate-button {
+	height: 50px;
+	width: 100%;
+}
+
+ion-grid{
+  text-align: left;
+}
+
+ion-card {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background: var(--ion-color-tertiary);
+    margin-bottom: 10px;
+    color: white;
+    margin-top: 10px;
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+img {
+    display: inline block;
+    margin: 0 auto;
+}
+
+ion-card-title {
+    text-align: left;
+    color: white;
+}
+
+.caption {
+    text-align: left;
+    color: white;
+    font-weight: bolder;
+    font-size: medium;
+    margin-bottom: 10px;
+}

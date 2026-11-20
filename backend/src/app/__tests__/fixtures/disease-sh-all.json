@@ -1,0 +1,16 @@
+{
+  "updated": 1680000000000,
+  "cases": 700000000,
+  "todayCases": 5000,
+  "deaths": 7000000,
+  "todayDeaths": 100,
+  "recovered": 680000000,
+  "active": 13000000,
+  "critical": 50000,
+  "casesPerOneMillion": 89000,
+  "deathsPerOneMillion": 900,
+  "tests": 7000000000,
+  "testsPerOneMillion": 900000,
+  "population": 8000000000,
+  "affectedCountries": 230
+}

@@ -1,0 +1,11 @@
+schema: spec-driven
+issue: 70
+title: "BUG: Remove NEWS_API_KEY from Dockerfile build ARGs to prevent secret leakage in image layers"
+created: "2026-05-29"
+status: proposed
+priority: high
+category: security
+affected_files:
+  - Dockerfile
+  - .github/workflows/master_covid19-hub-backend.yml
+  - src/app/routes/news/newsRoutes.ts

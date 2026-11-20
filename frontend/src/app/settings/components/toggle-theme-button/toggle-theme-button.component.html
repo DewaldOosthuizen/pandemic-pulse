@@ -1,0 +1,7 @@
+<ion-item lines="full">
+  <ion-icon slot="start" name="contrast"></ion-icon>
+  <label>
+    Toggle Dark Theme
+  </label>
+  <ion-toggle #themeToggle slot="end" [(ngModel)]="darkModeEnabled" (ionChange)="toggleThemeMode($event)"></ion-toggle>
+</ion-item>

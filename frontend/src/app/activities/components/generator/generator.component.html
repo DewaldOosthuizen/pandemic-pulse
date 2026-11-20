@@ -1,0 +1,117 @@
+  <ion-content>
+  <div class="block-center">
+    <div class="container">
+      <div class="header header--primary">Generate Activity</div>
+      <div class="spacing-sm">
+
+        <p>
+          If you are currently self isolating or if you are part of a lockdown
+          then this activity generator might help keep you busy. We recommend
+          using only one participant if you are self isolating. This will increase
+          the chances of actually completing your activity.
+        </p>
+        <p>
+          CAUTION: Note that not all generated activities might be achievable
+          during the pandemic as not all generated activities are virtual events.
+          You might have to use a bit of creativity. Please act responsibly!
+        </p>
+
+        <div class="spacing-sm">
+          @if (!loading) {
+            <ion-grid>
+            <ion-row>
+              <ion-col size="9" size-md="5" offset-md="3">
+                <ion-item>
+                  <label position="stacked">How many participants?</label>
+                  <ion-select interface="popover" [value]="participantCount"
+                    (ionChange)="getSelectedValue($event)">
+                    <ion-select-option value="1">1</ion-select-option>
+                    <ion-select-option value="2">2</ion-select-option>
+                    <ion-select-option value="3">3</ion-select-option>
+                    <ion-select-option value="4">4</ion-select-option>
+                    <ion-select-option value="5">5</ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+              <ion-col size="3" size-md="1">
+                <ion-button
+                  appearance="fill"
+                  (click)="generate()"
+                  color="primary"
+                  matToolTip="Generate Activity"
+                  class="generate-button float-l">
+                  <ion-icon name="cog-outline"></ion-icon>
+                </ion-button>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+          }
+        </div>
+
+        <div class="spacing-lg"></div>
+
+        @if (loading) {
+          <ion-spinner name="lines" color="primary" class="spinner"></ion-spinner>
+        }
+        @for (generatedActivity of finalGeneratedActivities; track generatedActivity.key; let i = $index) {
+          <div>
+            @if (finalGeneratedActivities) {
+              <ion-card>
+            <ion-card-header>
+              <ion-card-title>Activity {{finalGeneratedActivities.length - i}}</ion-card-title>
+              <ion-card-subtitle></ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+
+              <ion-grid>
+                <ion-row>
+                  <ion-col size="3" size-md="3" offset-md="1">
+                    <div class="caption">Activity:</div>
+                  </ion-col>
+                  <ion-col size="7" size-md="7">
+                    {{generatedActivity.activity}}
+                  </ion-col>
+                </ion-row>
+                <ion-row>
+                  <ion-col size="3" size-md="3" offset-md="1">
+                    <div class="caption">Type:</div>
+                  </ion-col>
+                  <ion-col size="7" size-md="7">
+                    {{generatedActivity.type}}
+                  </ion-col>
+                </ion-row>
+                <ion-row>
+                  <ion-col size="3" size-md="3" offset-md="1">
+                    <div class="caption">Participants:</div>
+                  </ion-col>
+                  <ion-col size="7" size-md="7">
+                    {{generatedActivity.participants}}
+                  </ion-col>
+                </ion-row>
+                @if (generatedActivity.link) {
+                  <ion-row>
+                  <ion-col size="3" size-md="3" offset-md="1">
+                  </ion-col>
+                  <ion-col size="7" size-md="7">
+                    <div>
+                      <ion-button color="primary"
+                        href="{{generatedActivity.link}}" target="_blank">
+                        READ MORE
+                      </ion-button>
+                    </div>
+                  </ion-col>
+                </ion-row>
+                }
+              </ion-grid>
+
+            </ion-card-content>
+          </ion-card>
+          }
+        </div>
+        }
+      </div>
+
+    </div>
+  </div>
+
+</ion-content>

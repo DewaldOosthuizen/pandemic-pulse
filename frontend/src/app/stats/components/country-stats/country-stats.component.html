@@ -1,0 +1,206 @@
+<h3 class="header header--primary">By country</h3>
+@if (loading) {
+  <ion-spinner name="lines" color="primary" class="spinner"></ion-spinner>
+}
+@if (!loading) {
+  <div>
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12">
+          <ion-item>
+            <label position="stacked">Search</label>
+            <ion-input fill="clear" (keyup)="applyFilter($event)" placeholder="Search..."></ion-input>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+    <app-export-button
+      [source]="getDataSource"
+      [fileName]="'Cases_per_country'"
+      [excludeColumn]="['countryInfo']">
+    </app-export-button>
+  </div>
+}
+
+@if (!loading && getDataSource && getDataSource.data.length > 0) {
+  <div class="scroll-h">
+    <table
+      mat-table
+      [dataSource]="getDataSource"
+      matSort
+      class="mat-elevation-z8"
+      multiTemplateDataRows>
+
+      <ng-container matColumnDef="country">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Country</th>
+        <td mat-cell *matCellDef="let element">
+          <br>
+          <img src="{{element.countryInfo.flag}}" alt="{{element.countryInfo.country}}">
+          <br>
+          <strong>
+            {{element.country}}
+            ({{element.countryInfo.iso2 ? element.countryInfo.iso2 : element.countryInfo.iso3}})
+          </strong>
+          <br>
+          <br>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="population">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Population</th>
+        <td mat-cell *matCellDef="let element">
+          <p class="content content--ion-color-medium">{{element.population > 0 ? (element.population | number) : 'N/A'}}</p>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="cases">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Cases</th>
+        <td mat-cell *matCellDef="let element">
+          <p class="content content--color-warning-primary">{{element.cases | number}}</p>
+          @if (element.todayCases > 0) {
+            <p class="content content--color-warning-secondary">+{{element.todayCases | number}}</p>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="active">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Active</th>
+        <td mat-cell *matCellDef="let element">
+          @if (element.active > 0) {
+            <p class="content content--color-active">{{element.active | number}}</p>
+          }
+          @if (element.active === 0) {
+            <div>
+              <ion-icon name="checkmark-circle" class="stat-checkmark-icon"></ion-icon>
+            </div>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="deaths">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Deaths</th>
+        <td mat-cell *matCellDef="let element">
+          <p class="content content--color-danger-primary">{{element.deaths | number}}</p>
+          @if (element.todayDeaths > 0) {
+            <p class="content content--color-danger-secondary">+{{element.todayDeaths | number}}</p>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="recovered">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Recovered</th>
+        <td mat-cell *matCellDef="let element">
+          <p class="content content--color-success-primary">{{element.recovered | number}}</p>
+          @if (element.todayRecovered > 0) {
+            <p class="content content--color-success-secondary">+{{element.todayRecovered | number}}</p>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="critical">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Critical</th>
+        <td mat-cell *matCellDef="let element">
+          <p class="content content--color-critical">{{element.critical | number}}</p>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="tests">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Tests</th>
+        <td mat-cell *matCellDef="let element">
+          @if (element.tests > 0) {
+            <p class="content content--color-test">{{element.tests | number}}</p>
+          }
+          @if (element.tests === 0) {
+            <p>N/A</p>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="continent">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Continent</th>
+        <td mat-cell *matCellDef="let element">
+          <p class="content content--ion-color-medium">{{element.continent}}</p>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="expandedDetail">
+        <td mat-cell *matCellDef="let element" [attr.colspan]="getDisplayedColumns.length">
+          <div class="element-detail" [@detailExpand]="compareElement(element) ? 'expanded' : 'collapsed'">
+            <div class="element-description block-center">
+              @if (loadingHistorical) {
+                <ion-spinner name="lines" color="primary" class="spinner"></ion-spinner>
+              }
+              @if (!loadingHistorical && getHistoricalData?.country) {
+                <div>
+                  <h3 class="header header--top header--secondary">{{getHistoricalData.country}}</h3>
+                  <app-export-button
+                    [source]="getCountryHistoryDataSource"
+                    [fileName]="element.countryInfo.iso2 ? element.countryInfo.iso2 : getHistoricalData.country">
+                  </app-export-button>
+                  <ion-grid>
+                    <ion-row>
+                      <ion-col size="9" size-md="10">
+                        <ion-item>
+                          <label position="stacked">Last number of days history</label>
+                          <ion-input type="number" [(ngModel)]="lastDays" fill="clear"></ion-input>
+                        </ion-item>
+                      </ion-col>
+                      <ion-col size="3" size-md="2">
+                        <ion-button
+                          appearance="fill"
+                          (click)="applyHistoricalLastDays()"
+                          color="primary"
+                          matToolTip="Search history"
+                          class="search-button float-l">
+                          <ion-icon name="search"></ion-icon>
+                        </ion-button>
+                      </ion-col>
+                    </ion-row>
+                  </ion-grid>
+
+                  <app-chart-select-type-1
+                    mode="md"
+                    [view]="historicalStatsChartType"
+                    (viewSelected)="toggleHistoricalStatsView($event)">
+                  </app-chart-select-type-1>
+
+                  <div class="wrapper" flex>
+                    <canvas
+                      #historicalStatsCanvas
+                      [attr.data-country-code]="element.countryInfo.iso2"
+                      class="chart-canvas"
+                      width="1000"
+                      height="600">
+                    </canvas>
+                  </div>
+                  <br>
+                  <br>
+                </div>
+              }
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="getDisplayedColumns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let element; columns: getDisplayedColumns;" class="element-row" (click)="getExpandedElement(element)"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="detail-row"></tr>
+    </table>
+    <mat-paginator
+      [length]="getResults.length"
+      [pageSizeOptions]="[10, 25, 50, 75, 100]"
+      showFirstLastButtons>
+    </mat-paginator>
+  </div>
+} @else if (!loading) {
+  <div class="block-center">
+    <ion-card class="empty-state-card">
+      <ion-card-content>
+        <div class="block-center">
+          <ion-icon name="information-circle" color="medium"></ion-icon>
+          <p>No country statistics available.</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+}

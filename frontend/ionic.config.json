@@ -1,0 +1,8 @@
+{
+  "name": "Pandemic Pulse",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular",
+  "id": "a3417e2a"
+}

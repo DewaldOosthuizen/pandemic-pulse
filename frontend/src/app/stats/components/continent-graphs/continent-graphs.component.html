@@ -1,0 +1,18 @@
+<div class="wrapper" [hidden]="loading">
+  <div style="padding-top: 20px">
+    <app-chart-select-type-1
+      [view]="continentStatsChartType"
+      (viewSelected)="toggleContinentStatsView($event)">
+    </app-chart-select-type-1>
+  </div>
+  <div>
+    <canvas #continentStatsCanvas id="continentStats" class="chart-canvas"></canvas>
+  </div>
+</div>
+@if (loading) {
+  <ion-spinner
+    name="lines"
+    color="primary"
+    class="spinner spinner--center">
+  </ion-spinner>
+}

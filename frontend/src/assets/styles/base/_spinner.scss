@@ -1,0 +1,15 @@
+@use './mixins' as *;
+
+.spinner {
+    display: inline block;
+    text-align: center;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 40px !important;
+    height: 40px !important;
+    color: var(--ion-color-quaternary);
+
+    &--center {
+        @include fixed-center-x-y;
+    }
+}

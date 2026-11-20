@@ -1,0 +1,29 @@
+.news-loading {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.news-container {
+  padding: 1rem;
+}
+
+.news-section > * + * {
+  margin-top: 1.25rem;
+}
+
+.news-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.news-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--color-muted);
+}
+
+.news-paginator {
+  margin-top: 1rem;
+}

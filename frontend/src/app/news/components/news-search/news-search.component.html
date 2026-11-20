@@ -1,0 +1,54 @@
+ @if (!loadingCountries) {
+   <ion-grid>
+  <!-- autocomplete country search -->
+  <!-- <ion-row>
+    <ion-col size="12" size-md="6" offset-md="3">
+      <ion-item>
+        <label class="content content--text-left" position="stacked">Country</label>
+        <ion-input
+          fill="clear"
+          [(ngModel)]="selectedCountry"
+          type="text"
+          debounce="500"
+          placeholder="Select country..."
+          (ionChange)="filterCountries($event)">
+        </ion-input>
+      </ion-item>
+      @if (showCountryList) {
+        <ion-list class="autocomplete-dropdown">
+          @for (country of filteredCountries; track country.code) {
+            <ion-item (click)="setSelectedCountry(country.code)">
+              <span>{{country.name}}</span> |
+              <span>{{country?.code}}</span>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    </ion-col>
+  </ion-row> -->
+
+  <!-- Keyword search -->
+  <ion-row>
+    <ion-col size="9" size-md="5" offset-md="3">
+      <ion-item>
+        <label position="stacked">Search keywords</label>
+        <ion-input [(ngModel)]="searchKeyword"
+          fill="clear"
+          width="100%"
+          type="search"
+          placeholder="Search keywords..."></ion-input>
+      </ion-item>
+    </ion-col>
+    <ion-col size="3" size-md="1">
+      <ion-button
+        appearance="fill"
+        (click)="searchNews()"
+        color="primary"
+        matToolTip="Search news keyword"
+        class="search-button float-l">
+        <ion-icon name="search"></ion-icon>
+      </ion-button>
+    </ion-col>
+  </ion-row>
+</ion-grid>
+}

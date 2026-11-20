@@ -1,0 +1,124 @@
+
+<h3 class="header header--primary">Continent</h3>
+
+@if (loading) {
+  <ion-spinner name="lines" color="primary" class="spinner"></ion-spinner>
+}
+<div [hidden]="!continentResults || loading">
+  <div class="scroll-h">
+    <app-continent-graphs></app-continent-graphs>
+  </div>
+  <br><br>
+  <div class="scroll-h">
+    <table
+      mat-table
+      [dataSource]="continentDataSource"
+      matSort
+      class="mat-elevation-z8">
+
+      <ng-container matColumnDef="continent">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Continent
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <p class="content content--ion-color-medium">
+            <strong>
+              {{row.continent}}
+            </strong>
+          </p>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="population">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Population
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <p class="content content--ion-color-medium">{{row.population | number}}</p>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="cases">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Cases
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <p class="content content--color-warning-primary">{{row.cases | number}}</p>
+          @if (row.todayCases > 0) {
+            <p class="content content--color-warning-secondary">
+              +{{row.todayCases | number}}</p>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="active">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Active
+        </th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.active > 0) {
+            <p class="content content--color-active">{{row.active | number}}</p>
+          }
+          @if (row.active === 0) {
+            <div>
+              <ion-icon name="checkmark-circle" class="stat-checkmark-icon continent-checkmark-green"></ion-icon>
+            </div>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="deaths">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Deaths
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <p class="content content--color-danger-primary">{{row.deaths}}</p>
+          @if (row.todayDeaths > 0) {
+            <p class="content content--color-danger-secondary">
+              +{{row.todayDeaths | number}}
+            </p>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="recovered">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Recovered
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <p class="content content--color-success-primary">{{row.recovered | number}}</p>
+          @if (row.todayRecovered > 0) {
+            <p class="content content--color-success-secondary">
+              +{{row.todayRecovered | number}}
+            </p>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="critical">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Critical
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <p class="content content--color-critical">{{row.critical | number}}</p>
+        </td>
+      </ng-container>
+
+      <!-- <ng-container matColumnDef="affectedCountries">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              Affected countries
+            </th>
+            <td mat-cell *matCellDef="let row">
+              {{row.countries}}
+            </td>
+          </ng-container> -->
+      <tr mat-header-row *matHeaderRowDef="continentColumns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: continentColumns;"
+        class="row-row" [class.all-clear]="row.active === 0">
+      </tr>
+    </table>
+
+  </div>
+</div>
+<br>
+<br>

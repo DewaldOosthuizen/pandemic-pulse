@@ -1,0 +1,118 @@
+<h3 class="header header--primary">Global</h3>
+
+@if (loading) {
+  <ion-spinner name="lines" color="primary" class="spinner"></ion-spinner>
+}
+<div [hidden]="loading">
+  <div class="scroll-h">
+    <div class="wrapper block-center">
+      <div style="padding-top: 20px">
+        <app-chart-select-type-2 [view]="globalStatsChartType" (viewSelected)="toggleGlobalStatsView($event)"></app-chart-select-type-2>
+      </div>
+      <div>
+        <canvas #globalStatsCanvas id="globalStats" class="chart-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="block-center">
+    @if (allResults) {
+      <div class="card-wrapper">
+        <ion-grid mode="md">
+          <ion-row>
+            <ion-col size="12">
+              <app-stat-detail-card
+                [description]="'Updated at'"
+                [title]="allResults.updated | customDateTime"
+                [titleColor]=null>
+              </app-stat-detail-card>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="6">
+              <app-stat-detail-card
+                [description]="'Cases'"
+                [title]="allResults.cases | number"
+                [titleColor]="'content--color-warning-primary'"
+                [subtitle]="allResults.todayCases | number"
+                [subtitleColor]="'content--color-warning-secondary'">
+              </app-stat-detail-card>
+            </ion-col>
+            <ion-col size="6">
+              <app-stat-detail-card
+                [description]="'Active'"
+                [title]="allResults.active | number"
+                [titleColor]="'content--color-active'">
+              </app-stat-detail-card>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="6">
+              <app-stat-detail-card
+                [description]="'Recovered'"
+                [title]="allResults.recovered | number"
+                [titleColor]="'content--color-success-primary'"
+                [subtitle]="allResults.todayRecovered | number"
+                [subtitleColor]="'content--color-success-secondary'">
+              </app-stat-detail-card>
+            </ion-col>
+            <ion-col size="6">
+              <app-stat-detail-card
+                [description]="'Deaths'"
+                [title]="allResults.deaths | number"
+                [titleColor]="'content--color-danger-primary'"
+                [subtitle]="allResults.todayDeaths | number"
+                [subtitleColor]="'content--color-danger-secondary'">
+              </app-stat-detail-card>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="6">
+              <app-stat-detail-card
+                [description]="'Critical'"
+                [title]="allResults.critical | number"
+                [titleColor]="'content--color-critical'">
+              </app-stat-detail-card>
+            </ion-col>
+            <ion-col size="6">
+              <app-stat-detail-card
+                [description]="'Tests'"
+                [title]="allResults.tests | number"
+                [titleColor]="'content--color-test'">
+              </app-stat-detail-card>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="6">
+              <app-stat-detail-card
+                [description]="'Affected countries'"
+                [title]="allResults.affectedCountries | number"
+                [titleColor]=null>
+              </app-stat-detail-card>
+            </ion-col>
+            <ion-col size="6">
+              <app-stat-detail-card
+                [description]="'World Population'"
+                [title]="allResults.population | number"
+                [titleColor]=null>
+              </app-stat-detail-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </div>
+    } @else {
+      <div class="block-center">
+        <ion-card class="empty-state-card">
+          <ion-card-content>
+            <div class="block-center">
+              <ion-icon name="information-circle" color="medium"></ion-icon>
+              <p>No global statistics available.</p>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    }
+  </div>
+
+  <br>
+</div>

@@ -1,0 +1,179 @@
+# Pandemic Pulse CI and production deployment
+#
+# Pull requests and pushes to main run the frontend and backend quality gates.
+# Deploy jobs run only for main pushes/manual dispatch and wait for both gates,
+# so neither Vercel project can be updated while the other application is broken.
+#
+# npm ci is used in each package to enforce its committed lockfile and match
+# local `make install-ci`; each application keeps its own dependency boundary.
+# The root package contains only the pinned Vercel CLI used by both deploy jobs.
+# Local contributors can reproduce the checks with `make ci`.
+#
+# Deploys use separate Vercel project IDs and working directories. Production
+# Vercel Git deployments should be disabled/restricted to avoid duplicate runs.
+# Concurrency is scoped to the PR number when available, otherwise to the ref;
+# newer updates cancel stale checks and deployments for the same change/ref.
+
+name: CI and Production Deploy
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pandemic-pulse-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  backend-check:
+    name: Backend quality gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=critical
+        working-directory: backend
+
+      - name: Lint
+        run: npm run lint
+        working-directory: backend
+
+      - name: Run backend tests
+        run: npm test
+        working-directory: backend
+
+      - name: Build backend (TypeScript compile check)
+        run: npm run build
+        working-directory: backend
+
+  frontend-check:
+    name: Frontend quality gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up Chrome for Karma
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=critical
+        working-directory: frontend
+
+      - name: Lint frontend and templates
+        run: npm run lint
+        working-directory: frontend
+
+      - name: Run frontend tests
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: npm run test:ci
+        working-directory: frontend
+
+      - name: Build frontend
+        run: npm run build:vercel
+        working-directory: frontend
+
+  deploy-backend:
+    name: Deploy backend to Vercel
+    needs: [backend-check, frontend-check]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_BACKEND_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install pinned Vercel CLI
+        run: npm ci
+
+      - name: Pull backend production settings
+        run: ../node_modules/.bin/vercel pull --yes --environment=production
+        working-directory: backend
+
+      - name: Build backend deployment
+        run: ../node_modules/.bin/vercel build --prod
+        working-directory: backend
+
+      - name: Deploy backend
+        run: ../node_modules/.bin/vercel deploy --prebuilt --prod
+        working-directory: backend
+
+  deploy-frontend:
+    name: Deploy frontend to Vercel
+    needs: [backend-check, frontend-check]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_FRONTEND_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install pinned Vercel CLI
+        run: npm ci
+
+      - name: Pull frontend production settings
+        run: ../node_modules/.bin/vercel pull --yes --environment=production
+        working-directory: frontend
+
+      - name: Build frontend deployment
+        run: ../node_modules/.bin/vercel build --prod
+        working-directory: frontend
+
+      - name: Deploy frontend
+        run: ../node_modules/.bin/vercel deploy --prebuilt --prod
+        working-directory: frontend

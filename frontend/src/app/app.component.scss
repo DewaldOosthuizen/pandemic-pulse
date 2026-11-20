@@ -1,0 +1,49 @@
+/* ============================================================
+   App Shell Styles
+   ============================================================ */
+
+:root {
+  --app-header-height: 60px;
+  --app-footer-height: 40px;
+}
+
+body {
+  font: 20px "Helvetica";
+}
+
+a {
+  display: inline-block;
+  margin: 20px;
+  position: relative;
+  text-decoration: none;
+}
+
+/* Header toolbar sits at the top */
+ion-header.app-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+}
+
+/* Main router-outlet host: pages render inside this viewport.
+   Using Ionic's natural layout — no absolute positioning. */
+ion-router-outlet#main {
+  position: relative;
+  display: block;
+}
+
+/* Tab bar sits directly above the copyright footer.
+   Ionic handles this natively — no custom positioning needed. */
+ion-tab-bar[slot="bottom"] {
+  position: relative;
+}
+
+/* Copyright footer: simple, non-fixed footer */
+footer.app-footer {
+  text-align: center;
+  padding: 8px;
+  font-size: 0.75rem;
+  color: var(--ion-color-medium, #666);
+  background: var(--ion-color-light, #ffffff);
+  border-top: 1px solid var(--ion-color-medium, #666);
+}

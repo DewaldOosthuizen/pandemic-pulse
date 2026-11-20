@@ -1,0 +1,21 @@
+schema: spec-driven
+created: 2026-05-29
+issue: 72
+title: "FEATURE: Upgrade actions/checkout from v2 to v4 in Node.js CI workflow"
+repository: DewaldOosthuizen/covid19-hub-backend
+status: implemented
+priority: medium
+category: dependency-upgrade
+affected_files:
+  - .github/workflows/node.js.yml
+acceptance_criteria:
+  - actions/checkout is updated to v4 in node.js.yml
+  - CI pipeline runs without Node 16 deprecation warnings
+  - Build and test jobs complete successfully on Node 24 after the change
+  - Optionally: both actions pinned to a commit SHA for supply-chain integrity
+notes: >
+  Inspection of the current workflow confirms that actions/checkout@v4 and
+  actions/setup-node@v4 are already in place on lines 22 and 24 respectively.
+  The v2-to-v4 migration has already been applied. This spec documents the
+  change for traceability and closes the backlog item. The optional SHA-pinning
+  acceptance criterion remains open for a follow-up hardening task.

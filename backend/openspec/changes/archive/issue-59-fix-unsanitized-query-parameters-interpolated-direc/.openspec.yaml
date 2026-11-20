@@ -1,0 +1,39 @@
+schema: spec-driven
+id: issue-59-fix-unsanitized-query-parameters-interpolated-direc
+title: "Fix unsanitized query parameters interpolated directly into upstream URLs (SSRF / injection risk)"
+created: "2026-05-28"
+issue: 59
+repository: DewaldOosthuizen/covid19-hub-backend
+priority: high
+category: security
+status: proposed
+
+affected_files:
+  - src/app/routes/stats/statsRoutes.ts
+  - src/app/routes/news/newsRoutes.ts
+  - src/app/routes/activityGenerator/activityGeneratorRoutes.ts
+
+risk:
+  classification: SSRF / parameter injection
+  severity: high
+  attack_surface: >
+    Any caller of /historical, /search, or /generate can craft a query
+    parameter that redirects the Node.js HTTPS client to an arbitrary
+    host (e.g. cloud-provider metadata endpoints) or manipulates the
+    upstream URL path/query semantics.
+
+solution_approach:
+  - Introduce a dedicated input-validation utility module (src/app/utils/inputValidation.ts)
+  - Validate `country` against ISO-3166-style alpha regex before interpolation
+  - Validate `days` as a bounded positive integer
+  - Validate `language` against an explicit ISO-639-1 allowlist
+  - Validate `participants` as a bounded positive integer
+  - Validate `type` against an explicit activity-type allowlist
+  - Apply encodeURIComponent to all validated string parameters at the interpolation site
+  - Return HTTP 400 with a structured error body for any validation failure
+  - Add unit tests covering valid, boundary, and invalid cases for every new validation path
+
+out_of_scope:
+  - Refactoring the HTTP client layer (raw https.request) — that is a separate concern
+  - Adding rate limiting or authentication
+  - Modifying upstream API contracts

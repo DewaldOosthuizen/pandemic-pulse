@@ -1,0 +1,55 @@
+<!-- Heading -->
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      News
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content fullscreen>
+
+  <div class="news-container">
+    @if (loadingNews) {
+      <ion-spinner
+        name="lines"
+        color="primary"
+        class="news-loading">
+      </ion-spinner>
+    }
+
+    <div [hidden]="loadingNews" class="news-section">
+
+      <app-news-search></app-news-search>
+
+      <!-- Found news articles -->
+      @if (!loadingNews && (newsArticles && newsArticles.articles)) {
+        <div class="news-grid">
+          @for (news of newsArticles.articles; track news.url) {
+            <app-news-card [newsArticle]="news"></app-news-card>
+          }
+        </div>
+      }
+
+      @if (!loadingNews) {
+        <mat-paginator
+          class="news-paginator"
+          [length]="newsArticles.total_hits"
+          [pageSizeOptions]="[5, 10, 15, 20, 25]"
+          [pageSize]="25"
+          [pageIndex]="currentPage"
+          (page)="pageNews($event)"
+          showFirstLastButtons>
+        </mat-paginator>
+      }
+
+      <!-- No results found -->
+      @if (!loadingNews && (!newsArticles || !newsArticles.articles)) {
+        <div class="news-empty">
+          <p>No results...</p>
+        </div>
+      }
+    </div>
+  </div>
+
+</ion-content>

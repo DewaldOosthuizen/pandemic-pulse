@@ -1,0 +1,23 @@
+{
+  "name": "pandemic-pulse",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Repository-level tooling for the Pandemic Pulse monorepo",
+  "engines": {
+    "node": "^24",
+    "npm": "^10 || ^11"
+  },
+  "devDependencies": {
+    "vercel": "66.5.0"
+  },
+  "overrides": {
+    "undici": "7.29.1",
+    "smol-toml": "1.9.0",
+    "tar": "7.5.21",
+    "@tootallnate/once": "2.0.1",
+    "js-yaml": "4.3.2",
+    "minimatch": "11.0.8",
+    "path-to-regexp": "8.4.2",
+    "ajv": "8.18.0"
+  }
+}

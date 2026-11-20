@@ -1,0 +1,36 @@
+# Openspec configuration — authoritative rules for this repository.
+
+# All project rules, review requirements, verification requirements, conventions,
+# and context efficiency guidelines are defined here. AGENTS.md references this
+# file and does not duplicate its contents.
+
+verification:
+  description: >
+    Before marking any change complete, run the CI pipeline defined in
+    .github/workflows/. Replicate the CI steps locally before marking any
+    change complete. Do not rely on CI alone.
+
+review:
+  description: >
+    Before marking any change complete, review all changed files — not just
+    the primary one. Check for unintended side effects in related modules,
+    stale documentation, duplicated logic that should have been extracted,
+    and inconsistencies with existing patterns.
+
+conventions:
+  description: >
+    Project conventions are documented under docs/ (architecture decisions,
+    API docs, etc.). AGENTS.md does not duplicate them — it references the
+    docs.
+
+context_efficiency:
+  description: >
+    Use targeted queries and existing knowledge graphs (codegraph,
+    understand-anything, graphify) over repository-wide scans. Start from the
+    most specific available anchor: a file, symbol, failing test, error, or
+    feature boundary. Read only the local code and tests needed to form and
+    verify a concrete hypothesis before editing.
+
+  note: >
+    Prefer the smallest focused build, lint, type-check, or test that validates
+    the changed behavior before expanding scope.

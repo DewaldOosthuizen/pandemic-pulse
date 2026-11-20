@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-05-30
+issue: 96
+title: "BUG: Add catchError resilience to all StatsService HTTP methods"
+status: proposed
+affected_files:
+  - src/app/stats/service/stats.service.ts
+  - src/app/news/services/news.service.ts
+  - src/app/common/providers/app-http.service.ts
+  - src/app/stats/service/stats.service.spec.ts
+  - src/app/news/services/news.service.spec.ts
+  - src/app/common/providers/app-http.service.spec.ts

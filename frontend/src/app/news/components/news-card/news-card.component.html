@@ -1,0 +1,33 @@
+<ion-card>
+  <ion-card-header class="content content--text-left">
+    <ion-card-title>{{trimField(newsArticle?.title, 100)}}</ion-card-title>
+    <ion-card-subtitle>{{newsArticle?.publishedAt | customDateTime}}</ion-card-subtitle>
+  </ion-card-header>
+
+  @if (newsArticle?.urlToImage) {
+    <img
+      src="{{newsArticle.urlToImage}}"
+      alt=""
+      class="news-card-image"
+      loading="lazy"
+      decoding="async">
+  }
+  @if (!newsArticle?.urlToImage) {
+    <img
+      src="/assets/images/image-not-found.png"
+      alt=""
+      class="news-card-image news-card-image--placeholder">
+  }
+
+  <ion-card-content class="content content--text-left">
+    <p>Source: <strong>{{newsArticle?.source?.name}}</strong></p><br>
+    <p>{{newsArticle?.content}}</p>
+  </ion-card-content>
+
+  <ion-button href="{{newsArticle?.url}}"
+    color="primary"
+    target="_blank">
+    READ
+  </ion-button>
+
+</ion-card>

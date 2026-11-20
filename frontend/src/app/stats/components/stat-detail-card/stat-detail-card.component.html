@@ -1,0 +1,53 @@
+<ion-card>
+  <ion-card-header>
+    <ion-card-title
+    [ngClass]="{
+      'content content--color-danger-primary':descriptionColor === 'content--color-danger-primary',
+      'content content--color-danger-secondary':descriptionColor === 'content--color-color-danger-secondary',
+      'content content--color-success-primary':descriptionColor === 'content--color-success-primary',
+      'content content--color-success-secondary':descriptionColor === 'content--color-success-secondary',
+      'content content--color-warning-primary':descriptionColor === 'content--color-warning-primary',
+      'content content--color-warning-secondary':descriptionColor === 'content--color-warning-secondary',
+      'content content--color-active':descriptionColor === 'content--color-active',
+      'content content--color-test':descriptionColor === 'content--color-test',
+      'content content--color-critical':descriptionColor === 'content--color-critical'
+      }">
+      {{description}}
+    </ion-card-title>
+  </ion-card-header>
+
+  <ion-card-content>
+    @if (title) {
+      <p class="stat-detail-card-title" [ngClass]="{
+        'content content--color-danger-primary':titleColor === 'content--color-danger-primary',
+        'content content--color-danger-secondary':titleColor === 'content--color-color-danger-secondary',
+        'content content--color-success-primary':titleColor === 'content--color-success-primary',
+        'content content--color-success-secondary':titleColor === 'content--color-success-secondary',
+        'content content--color-warning-primary':titleColor === 'content--color-warning-primary',
+        'content content--color-warning-secondary':titleColor === 'content--color-warning-secondary',
+        'content content--color-active':titleColor === 'content--color-active',
+        'content content--color-test':titleColor === 'content--color-test',
+        'content content--color-critical':titleColor === 'content--color-critical'
+        }">
+        {{title}}
+      </p>
+    }
+    @if (subtitle) {
+      <p class="stat-detail-card-subtitle" [ngClass]="{
+        'content content--color-danger-primary':subtitleColor === 'content--color-danger-primary',
+        'content content--color-danger-secondary':subtitleColor === 'content--color-danger-secondary',
+        'content content--color-success-primary':subtitleColor === 'content--color-success-primary',
+        'content content--color-success-secondary':subtitleColor === 'content--color-success-secondary',
+        'content content--color-warning-primary':subtitleColor === 'content--color-warning-primary',
+        'content content--color-warning-secondary':subtitleColor === 'content--color-warning-secondary',
+        'content content--color-active':subtitleColor === 'content--color-active',
+        'content content--color-test':subtitleColor === 'content--color-test',
+        'content content--color-critical':subtitleColor === 'content--color-critical'
+        }">
+        + {{subtitle}}
+      </p>
+    }
+  </ion-card-content>
+   <br>
+   <br>
+</ion-card>
