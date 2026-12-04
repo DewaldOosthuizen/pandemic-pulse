@@ -33,7 +33,7 @@ test-backend: ## Run backend tests
 	cd backend && npm test
 
 test-frontend: ## Run frontend tests in headless Chrome
-	cd frontend && npm run test:ci
+	cd frontend && CHROME_BIN=$${CHROME_BIN:-$$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || echo google-chrome)} npm run test:ci
 
 lint: lint-backend lint-frontend ## Lint both applications
 
