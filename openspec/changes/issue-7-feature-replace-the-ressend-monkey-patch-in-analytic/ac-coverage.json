@@ -1,0 +1,26 @@
+{
+  "total": 5,
+  "summary": "AC coverage 5/5",
+  "claims": {
+    "AC-1": {
+      "status": "covered",
+      "note": ""
+    },
+    "AC-2": {
+      "status": "covered",
+      "note": ""
+    },
+    "AC-3": {
+      "status": "covered",
+      "note": ""
+    },
+    "AC-4": {
+      "status": "covered",
+      "note": ""
+    },
+    "AC-5": {
+      "status": "covered",
+      "note": ""
+    }
+  }
+}
