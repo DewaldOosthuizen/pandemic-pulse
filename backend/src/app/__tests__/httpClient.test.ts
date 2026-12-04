@@ -14,7 +14,7 @@ function makeHttpsMock(
   } = {}
 ) {
   const mockReq = new EventEmitter() as any;
-  mockReq.setTimeout = jest.fn((ms: number, cb: () => void) => {
+  mockReq.setTimeout = jest.fn((_ms: number, cb: () => void) => {
     if (opts.timeoutFires) {
       process.nextTick(cb);
     }

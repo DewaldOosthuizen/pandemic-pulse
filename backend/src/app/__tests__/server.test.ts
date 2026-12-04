@@ -9,7 +9,7 @@ describe('Global error handler (issue #95)', () => {
     app.get('/throw', (_req, _res) => {
       throw new Error('unhandled boom');
     });
-    app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    app.use((_err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
       res.status(500).json({ status: 500, message: 'An unexpected error occurred', error: true });
     });
 
