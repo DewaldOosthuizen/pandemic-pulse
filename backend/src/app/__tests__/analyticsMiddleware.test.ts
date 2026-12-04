@@ -16,11 +16,18 @@ import { analyticsMiddleware } from '../middleware/analyticsMiddleware';
 const analyticsServer = require('@vercel/analytics/server');
 const track = analyticsServer.track;
 
+function expectDuration(properties: Record<string, unknown>): void {
+  expect(typeof properties.duration).toBe('string');
+  expect(properties.duration).toMatch(/^\d+$/);
+  expect(Number(properties.duration)).toBeGreaterThanOrEqual(0);
+}
+
 function buildApp(): express.Application {
   const app = express();
+  app.use(analyticsMiddleware);
 
   app.get('/success', (_req: express.Request, res: express.Response) => {
-    res.status(200).json({ message: 'ok' });
+    res.status(200).send('ok');
   });
 
   app.get('/json', (_req: express.Request, res: express.Response) => {
@@ -57,9 +64,8 @@ describe('Analytics middleware (issue #7)', () => {
     expect(properties.endpoint).toBe('/success');
     expect(properties.method).toBe('GET');
     expect(properties.statusCode).toBe('200');
-    expect(properties.duration).toBeDefined();
-    expect(typeof properties.duration).toBe('string');
-    expect(properties.duration).not.toBe('');
+    expect(properties.duration).toMatch(/^\d+$/);
+    expect(Number(properties.duration)).toBeGreaterThanOrEqual(0);
   });
 
   it('tracks a res.json response exactly once with the request details', async () => {
@@ -72,9 +78,8 @@ describe('Analytics middleware (issue #7)', () => {
     expect(properties.endpoint).toBe('/json');
     expect(properties.method).toBe('GET');
     expect(properties.statusCode).toBe('200');
-    expect(properties.duration).toBeDefined();
-    expect(typeof properties.duration).toBe('string');
-    expect(properties.duration).not.toBe('');
+    expect(properties.duration).toMatch(/^\d+$/);
+    expect(Number(properties.duration)).toBeGreaterThanOrEqual(0);
   });
 
   it('tracks an error response (statusCode >= 400) exactly once', async () => {
@@ -85,7 +90,6 @@ describe('Analytics middleware (issue #7)', () => {
     expect(track).toHaveBeenCalledTimes(1);
     const properties = track.mock.calls[0][1];
     expect(properties.statusCode).toBe('500');
-    expect(properties.duration).toBeDefined();
-    expect(typeof properties.duration).toBe('string');
+    expectDuration(properties);
   });
 });
