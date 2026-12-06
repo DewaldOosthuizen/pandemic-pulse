@@ -1,0 +1,14 @@
+{
+  "total": 2,
+  "summary": "AC coverage 2/2",
+  "claims": {
+    "AC-1": {
+      "status": "covered",
+      "note": ""
+    },
+    "AC-2": {
+      "status": "covered",
+      "note": ""
+    }
+  }
+}
