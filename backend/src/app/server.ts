@@ -7,6 +7,7 @@ import { randomUUID } from 'crypto';
 import { getLogger } from './config/loggerConfig';
 import { getRateLimitStore } from './config/rateLimitStoreConfig';
 import { ApiResponse } from './types/apiResponse';
+import { getPort } from './port';
 import routes from './restRoutes';
 import { startScheduler, cancelScheduler } from './routes/quotes/quoteRoutes';
 import { analyticsMiddleware } from './middleware/analyticsMiddleware';
@@ -84,7 +85,7 @@ class Server {
   }
 
   public listen(): void {
-    const port = process.env.APPSETTING_PORT ?? 8080;
+    const port = getPort();
     const httpServer = this.app.listen(port, () => {
       log.info(() => `App listening on the port ${port}`);
       startScheduler();
