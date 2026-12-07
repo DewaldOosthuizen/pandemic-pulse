@@ -9,6 +9,14 @@
 // ambiguity, and getPort() is the single place the fallback and validation live.
 export const PORT_DEFAULT = 3000;
 
+/**
+ * Resolves the HTTP listen port from the `APPSETTING_PORT` environment variable.
+ *
+ * @returns The configured port when the variable holds a valid integer, or
+ *   `PORT_DEFAULT` (3000) when the variable is unset or empty.
+ * @throws {Error} When the value is not an integer or falls outside the valid
+ *   TCP port range of 0-65535.
+ */
 export function getPort(): number {
   const raw = process.env.APPSETTING_PORT;
   if (raw === undefined || raw === '') {
