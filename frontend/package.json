@@ -18,7 +18,7 @@
     "build:dev": "ng build --base-href ./ --configuration=development",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false --code-coverage",
-    "test:ci": "CHROME_BIN=${CHROME_BIN:-google-chrome} ng test --watch=false --browsers=ChromeHeadlessCI --code-coverage",
+    "test:ci": "CHROME_BIN=\"${CHROME_BIN:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || echo google-chrome)}\" ng test --watch=false --browsers=ChromeHeadlessCI --code-coverage",
     "test:watch": "ng test",
     "create:android": "ionic capacitor add android",
     "build:android": "ionic capacitor copy android --base-href ./ --configuration=production",
