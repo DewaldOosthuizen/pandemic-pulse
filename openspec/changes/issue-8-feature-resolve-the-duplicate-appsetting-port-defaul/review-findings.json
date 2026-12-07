@@ -1,0 +1,76 @@
+{
+  "round": 1,
+  "history": [
+    []
+  ],
+  "findings": [
+    {
+      "id": "2e87f537",
+      "title": "Envalid cleanEnv does not mutate process.env; diagnosis mechanism is inaccurate",
+      "severity": "minor",
+      "status": "open",
+      "raised_round": 1,
+      "file": "backend/openspec/changes/issue-8-feature-resolve-the-duplicate-appsetting-port-defaul/proposal.md",
+      "line": 11,
+      "problem": "The proposal states the normal app.ts flow 'produces 3000' because app.ts's cleanEnv already set process.env.APPSETTING_PORT, and that server.ts 'always sees the validated value (3000) in the normal flow'. envalid v8's cleanEnv/getSanitizedEnv builds a fresh sanitized object and never mutates the passed environment object, so process.env.APPSETTING_PORT is untouched by cleanEnv. In the normal flow with no .env, process.env.APPSETTING_PORT is undefined and server.ts's ?? 8080 fallback yields 8080, not 3000. The divergence the fix removes is real, but the stated mechanism and the claimed current default are wrong, which would mislead the implementer.",
+      "fix": "Correct the explanation: the divergence is between the envalid schema default 3000 (only visible if the cleanEnv return value is captured, which app.ts and api/index.ts do not) and server.ts's independent 8080 fallback (effective whenever process.env.APPSETTING_PORT is unset). After the fix, both listening flows resolve via getPort() with default 3000.",
+      "evidence": "backend/src/app/app.ts:6 (port default 3000); backend/src/app/server.ts:87 (?? 8080); envalid v8 core.ts getSanitizedEnv builds a new cleanedEnv object with no mutation of the input environment.",
+      "regressions": 0,
+      "defence_thread": [],
+      "author_note": "",
+      "owner": "agent",
+      "waiver": ""
+    },
+    {
+      "id": "b32df4b5",
+      "title": "server.ts 'before (lines 13-14)' snippet does not match the file",
+      "severity": "minor",
+      "status": "open",
+      "raised_round": 1,
+      "file": "backend/openspec/changes/issue-8-feature-resolve-the-duplicate-appsetting-port-defaul/proposal.md",
+      "line": 72,
+      "problem": "The proposal's 'before (lines 13-14)' code fence shows import lines that are not at lines 13-14 of backend/src/app/server.ts; the actual routes import is at line 10 and the quoteRoutes import at line 11, while lines 13-14 are the logger and globalLimiter declarations. The important change points (adding the port import and replacing line 87) are correct; only the displayed snippet line numbers are wrong.",
+      "fix": "Correct the snippet to the file's real surrounding content (routes import at server.ts:10, quoteRoutes import at:11) and leave the line-87 replacement untouched.",
+      "evidence": "backend/src/app/server.ts:10-11 (route imports),:13-14 (log/globalLimiter declarations),:87 (port fallback).",
+      "regressions": 0,
+      "defence_thread": [],
+      "author_note": "",
+      "owner": "agent",
+      "waiver": ""
+    },
+    {
+      "id": "4c9e9d82",
+      "title": "AC-4's documented environment verification prose is not a concrete task",
+      "severity": "minor",
+      "status": "open",
+      "raised_round": 1,
+      "file": "backend/openspec/changes/issue-8-feature-resolve-the-duplicate-appsetting-port-defaul/tasks.md",
+      "line": 34,
+      "problem": "AC-4's second half (a documented environment verification in the README stating that both entry points share the identical envalid contract default 3000 and that all listening flows resolve their port through getPort()) is described in the proposal's AC-4 note and Validation section, but the tasks.md breakdown does not include a task for adding that README prose; the Verification section only lists running npm test and lint/format checks.",
+      "fix": "Add the README documentation step (including the env-contract verification note) to the Documentation & configuration or Verification task list, or explicitly re-scope AC-4 to the regression test alone, since the 'or' clause is already satisfied by the getPort() test.",
+      "evidence": "tasks.md:17-37 (Tests, Documentation & configuration, Verification sections); proposal.md:179-203 (AC-4 note and Validation).",
+      "regressions": 0,
+      "defence_thread": [],
+      "author_note": "",
+      "owner": "agent",
+      "waiver": ""
+    },
+    {
+      "id": "ca981856",
+      "title": "README Docker section still documents port 8080",
+      "severity": "minor",
+      "status": "open",
+      "raised_round": 1,
+      "file": "backend/README.md",
+      "line": 306,
+      "problem": "backend/README.md's Docker section (lines ~294-319) still says the compose setup publishes the app directly on port 8080 and shows the manual build command --build-arg APPSETTING_PORT=8080 at line 306, after docker-compose.yml moves that default to 3000. The Environment Variables table (line 133) and example .env (line 145) are correctly updated by the tasks, but the Docker guide section would remain inconsistent.",
+      "fix": "Update the README Docker section's port statements and the inline build-arg example to 3000, or explicitly scope the documentation task to the Environment Variables table and example .env as tasks.md currently does.",
+      "evidence": "backend/README.md:133 (table default),:145 (example .env),:306 (build-arg example),:316 (compose port statement); backend/docker-compose.yml:11-13 (build arg and mapping).",
+      "regressions": 0,
+      "defence_thread": [],
+      "author_note": "",
+      "owner": "agent",
+      "waiver": ""
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "round": 1,
+  "history": [
+    []
+  ],
+  "findings": [
+    {
+      "id": "3629b05c",
+      "title": "Whitespace-only APPSETTING_PORT coerces to port 0",
+      "severity": "minor",
+      "status": "open",
+      "raised_round": 1,
+      "file": "backend/src/app/port.ts",
+      "line": 25,
+      "problem": "getPort() only treats undefined and the empty string as unset, then calls Number(raw); Number of a whitespace-only string is 0, which passes the 0-65535 range check, so the value binds an ephemeral OS-assigned port and logs 0 instead of falling back to 3000 or throwing as the contract requires for non-numeric input.",
+      "fix": "Trim before the empty check (return PORT_DEFAULT for a trimmed-empty value) or validate with a strict decimal-integer regex before Number, so whitespace-only input cannot become 0.",
+      "evidence": "backend/src/app/port.ts:21-27; Number('   ') === 0 and Number.isInteger(0) is true, while the JSDoc at port.ts:15-18 promises a throw for non-integer input and a default only for unset/empty.",
+      "regressions": 0,
+      "defence_thread": [],
+      "author_note": "",
+      "owner": "agent",
+      "waiver": ""
+    },
+    {
+      "id": "bdbb7c8a",
+      "title": "Unset-port test does not explicitly clear APPSETTING_PORT",
+      "severity": "minor",
+      "status": "open",
+      "raised_round": 1,
+      "file": "backend/src/app/__tests__/port.test.ts",
+      "line": 19,
+      "problem": "The first test asserts the unset default but never deletes the variable; beforeEach only snapshots process.env, so if the runner exports APPSETTING_PORT the test exercises the configured path instead of the default path and can fail for an unrelated ambient reason.",
+      "fix": "Delete the variable explicitly before the default assertion (for example in the first test or in beforeEach after the snapshot), keeping the afterEach restore.",
+      "evidence": "backend/src/app/__tests__/port.test.ts:11-21; the test at line 19 calls getPort() without setting or clearing APPSETTING_PORT.",
+      "regressions": 0,
+      "defence_thread": [],
+      "author_note": "",
+      "owner": "agent",
+      "waiver": ""
+    }
+  ]
+}

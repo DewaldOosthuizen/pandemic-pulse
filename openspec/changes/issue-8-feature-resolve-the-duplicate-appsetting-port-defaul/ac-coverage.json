@@ -1,0 +1,22 @@
+{
+  "total": 4,
+  "summary": "AC coverage 4/4; manual verification required: AC-4",
+  "claims": {
+    "AC-1": {
+      "status": "covered",
+      "note": ""
+    },
+    "AC-2": {
+      "status": "covered",
+      "note": ""
+    },
+    "AC-3": {
+      "status": "covered",
+      "note": ""
+    },
+    "AC-4": {
+      "status": "manual",
+      "note": "run backend npm test (new getPort() regression tests: default 3000, configured value, invalid input) and read backend/README.md Environment Variables section to confirm the documented default 3000 and the shared env contract between app.ts and api/index.ts"
+    }
+  }
+}
