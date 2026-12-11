@@ -130,7 +130,7 @@ All variables use the `APPSETTING_` prefix and are loaded via `dotenv` in `serve
 
 | Variable                               | Required | Default | Description                                                                 |
 |----------------------------------------|----------|---------|-----------------------------------------------------------------------------|
-| APPSETTING_PORT                        | No       | 8080    | Port the server listens on                                                  |
+| APPSETTING_PORT                        | No       | 3000    | Port the server listens on                                                  |
 | APPSETTING_ENABLE_CORS                 | No       | false   | Set to `true` to enable CORS middleware                                     |
 | APPSETTING_CORS_ORIGINS                | No       | `""`    | Comma-separated list of allowed CORS origins (e.g. `https://app.example.com,https://admin.example.com`). Empty string disables CORS (all cross-origin requests denied). Only read when `APPSETTING_ENABLE_CORS=true`. |
 | APPSETTING_NEWS_API_KEY                | Yes*     | —       | API key for newsapi.org (* required only for `/news/search`)                |
@@ -142,13 +142,29 @@ All variables use the `APPSETTING_` prefix and are loaded via `dotenv` in `serve
 Example `.env`:
 
 ```shell
-APPSETTING_PORT=8080
+APPSETTING_PORT=3000
 APPSETTING_ENABLE_CORS=true
 APPSETTING_CORS_ORIGINS=http://localhost:4203
 APPSETTING_NEWS_API_KEY=your_key_here
 APPSETTING_DEBUG=true
 APPSETTING_TRUST_PROXY=false
 ```
+
+### Port resolution
+
+`APPSETTING_PORT` has one default: `3000`. Both entry points declare the same
+envalid contract, `APPSETTING_PORT: port({ default: 3000 })` — `backend/src/app/app.ts`
+for local runs and `backend/api/index.ts` for Vercel. `envalid`'s `cleanEnv`
+validates into a new object and does not write the default back into
+`process.env`, so the port is not assumed to be present there.
+
+Every listener resolves the port through the shared `getPort()` helper in
+`backend/src/app/port.ts`, which returns the configured value, or `3000` when the
+variable is unset or empty. Non-numeric and out-of-range values throw instead of
+silently falling back to a different port. `backend/api/index.ts` validates the
+same contract and exports the app for serverless invocation without listening;
+the local entry point constructs `Server` and calls `listen()`, so both flows
+converge on `3000` by default.
 
 ### Trust proxy guidance
 
@@ -303,7 +319,7 @@ Build with secrets via Docker build args:
 
 ```shell
 docker build \
-  --build-arg APPSETTING_PORT=8080 \
+  --build-arg APPSETTING_PORT=3000 \
   --build-arg APPSETTING_ENABLE_CORS=true \
   --build-arg APPSETTING_DEBUG=true \
   -t covid19-hub-backend .
@@ -313,7 +329,7 @@ The Dockerfile uses a two-stage build:
 - **build-env** (node:24-alpine) — `npm ci`, `tsc`
 - **run-env** (node:24-bullseye-slim) — copies compiled output, starts the server
 
-For the current Compose setup, the app is published directly on port 8080 and is
+For the current Compose setup, the app is published directly on port 3000 and is
 not behind an additional reverse proxy, so `APPSETTING_TRUST_PROXY=false` is the
 correct local default. If you later place Nginx/Traefik/Caddy in front of the
 container, update the environment accordingly.

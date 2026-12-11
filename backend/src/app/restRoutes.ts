@@ -17,7 +17,7 @@ as shown
 // restRouter.use('/', express.static('www'));
 
 // log all requests
-restRouter.use('/', (req, res, next) => {
+restRouter.use('/', (req, _res, next) => {
   log.info(() => `calling: ${req.originalUrl}`);
   next();
 });

@@ -27,13 +27,15 @@ build-backend: ## Compile the backend
 build-frontend: ## Build the frontend for production
 	cd frontend && npm run build
 
+CHROME_BIN ?= $(shell command -v google-chrome 2>/dev/null || command -v google-chrome-stable 2>/dev/null || command -v chromium 2>/dev/null || command -v chromium-browser 2>/dev/null || echo google-chrome)
+
 test: test-backend test-frontend ## Run both test suites
 
 test-backend: ## Run backend tests
 	cd backend && npm test
 
 test-frontend: ## Run frontend tests in headless Chrome
-	cd frontend && CHROME_BIN=$${CHROME_BIN:-$$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || echo google-chrome)} npm run test:ci
+	cd frontend && CHROME_BIN=$(CHROME_BIN) npm run test:ci
 
 lint: lint-backend lint-frontend ## Lint both applications
 
