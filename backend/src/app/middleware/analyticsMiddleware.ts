@@ -13,7 +13,7 @@ type AnalyticsServerModule = { track: AnalyticsTrack };
 
 let analyticsTrackPromise: Promise<AnalyticsTrack | null> | null = null;
 
-function isAnalyticsServerModule(module: unknown): module is AnalyticsServerModule {
+export function isAnalyticsServerModule(module: unknown): module is AnalyticsServerModule {
   if (typeof module !== 'object' || module === null) {
     return false;
   }
@@ -42,7 +42,13 @@ async function getAnalyticsTrack(): Promise<AnalyticsTrack | null> {
 
 /**
  * Middleware to track API requests as custom events in Vercel Analytics.
- * Tracks successful requests only (status code < 400).
+ *
+ * Tracks every completed response regardless of status code. Rather than
+ * swizzling `res.send`, the middleware attaches a one-time `finish` listener
+ * to the response. Express emits `finish` for every transport shape — res.send,
+ * res.json, res.end, streams — and for every final status code, so exactly one
+ * analytics event is emitted per completed request with the real measured
+ * duration and status code.
  *
  * Custom events are available for Pro and Enterprise Vercel plans.
  * For free/hobby tiers, the track() calls will be no-ops.
@@ -50,39 +56,37 @@ async function getAnalyticsTrack(): Promise<AnalyticsTrack | null> {
 export function analyticsMiddleware(req: express.Request, res: express.Response, next: express.NextFunction): void {
   const startTime = Date.now();
 
-  const originalSend = res.send.bind(res);
-
-  res.send = function (body): express.Response {
+  // Fires once when the response has fully completed. Express emits 'finish' for
+  // every transport shape — res.send, res.json, res.end, streams — and for every
+  // final status code, so this listener covers every request path without the
+  // middleware knowing anything about which method the handler used.
+  res.once('finish', () => {
     const duration = Date.now() - startTime;
     const statusCode = res.statusCode;
 
-    if (statusCode < 400) {
-      void getAnalyticsTrack()
-        .then((track) => {
-          if (!track) {
-            return;
-          }
+    void getAnalyticsTrack()
+      .then((track) => {
+        if (!track) {
+          return;
+        }
 
-          return track('API Request', {
-            endpoint: req.path,
-            method: req.method,
-            statusCode: statusCode.toString(),
-            duration: duration.toString(),
-          })
-            .then(() => {
-              log.debug(() => `Tracked analytics event: ${req.method} ${req.path} (${statusCode}) - ${duration}ms`);
-            })
-            .catch((err: unknown) => {
-              log.warn(() => `Failed to track analytics: ${String(err)}`);
-            });
+        return track('API Request', {
+          endpoint: req.path,
+          method: req.method,
+          statusCode: statusCode.toString(),
+          duration: duration.toString(),
         })
-        .catch((err: unknown) => {
-          log.warn(() => `Unexpected analytics bootstrap failure: ${String(err)}`);
-        });
-    }
-
-    return originalSend(body);
-  };
+          .then(() => {
+            log.debug(() => `Tracked analytics event: ${req.method} ${req.path} (${statusCode}) - ${duration}ms`);
+          })
+          .catch((err: unknown) => {
+            log.warn(() => `Failed to track analytics: ${String(err)}`);
+          });
+      })
+      .catch((err: unknown) => {
+        log.warn(() => `Unexpected analytics bootstrap failure: ${String(err)}`);
+      });
+  });
 
   next();
 }
