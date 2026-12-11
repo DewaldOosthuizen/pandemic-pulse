@@ -11,7 +11,7 @@ jest.mock('@vercel/analytics/server', () => ({
   track: jest.fn().mockResolvedValue(undefined),
 }));
 
-import { analyticsMiddleware } from '../middleware/analyticsMiddleware';
+import { analyticsMiddleware, isAnalyticsServerModule } from '../middleware/analyticsMiddleware';
 
 const trackMock = jest.mocked(track);
 
@@ -156,6 +156,23 @@ describe('Analytics middleware (issue #7)', () => {
   });
 });
 
+describe('isAnalyticsServerModule', () => {
+  it.each([null, undefined, 42, 'module', true, []])(
+    'rejects a module that is not an object or has no callable track: %p',
+    (value) => {
+      expect(isAnalyticsServerModule(value)).toBe(false);
+    }
+  );
+
+  it('accepts a module exporting a callable track', () => {
+    expect(isAnalyticsServerModule({ track: jest.fn() })).toBe(true);
+  });
+
+  it('rejects an object whose track export is not callable', () => {
+    expect(isAnalyticsServerModule({ track: 'track' })).toBe(false);
+  });
+});
+
 describe('Analytics middleware (issue #7) without a track() export', () => {
   function loadIsolatedAnalytics(factory: () => unknown): typeof import('../middleware/analyticsMiddleware') {
     jest.resetModules();
@@ -178,6 +195,23 @@ describe('Analytics middleware (issue #7) without a track() export', () => {
     const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined);
 
     const isolatedMiddleware = loadIsolatedAnalytics(() => ({}));
+    const res = await request(buildAppWith(isolatedMiddleware.analyticsMiddleware)).get('/ok');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toBe('ok');
+    expect(trackMock).not.toHaveBeenCalled();
+
+    await flushPromises();
+
+    expect(consoleLog).toHaveBeenCalledWith(
+      expect.stringContaining('Vercel analytics module loaded without a track() export')
+    );
+  });
+
+  it('disables analytics when the analytics module export is not an object', async () => {
+    const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+
+    const isolatedMiddleware = loadIsolatedAnalytics(() => () => undefined);
     const res = await request(buildAppWith(isolatedMiddleware.analyticsMiddleware)).get('/ok');
 
     expect(res.status).toBe(200);

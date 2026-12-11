@@ -163,6 +163,7 @@ never touches the overridden `res.send`.
 - [ ] The `/end` (`res.status(200).end('ok')`) and `/stream` (`res.write`/`res.end`)
       routes complete without ever calling `res.send`; a retained monkey-patch would emit
       no event for them, and the suite mocks the analytics module instead of overriding
-      `res.send` (AC-2).
+      `res.send` (AC-2). The exported `isAnalyticsServerModule` guard is also
+      unit-tested for non-object exports and objects without a callable `track()`.
 - [ ] `cd backend && npm run lint` exits 0 (AC-3).
 - [ ] The rewritten middleware contains no `res.send` or `originalSend` reference (AC-4).

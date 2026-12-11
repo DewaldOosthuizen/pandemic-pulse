@@ -13,7 +13,7 @@ type AnalyticsServerModule = { track: AnalyticsTrack };
 
 let analyticsTrackPromise: Promise<AnalyticsTrack | null> | null = null;
 
-function isAnalyticsServerModule(module: unknown): module is AnalyticsServerModule {
+export function isAnalyticsServerModule(module: unknown): module is AnalyticsServerModule {
   if (typeof module !== 'object' || module === null) {
     return false;
   }

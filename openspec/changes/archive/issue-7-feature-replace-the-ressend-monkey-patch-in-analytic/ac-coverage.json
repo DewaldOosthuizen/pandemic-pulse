@@ -8,7 +8,7 @@
     },
     "AC-2": {
       "status": "covered",
-      "note": "/end uses res.status(200).end('ok') and /stream uses res.write/res.end, neither of which calls res.send, so a retained monkey-patch would emit no event for them. The suite mocks @vercel/analytics/server rather than overriding res.send."
+      "note": "/end uses res.status(200).end('ok') and /stream uses res.write/res.end, neither of which calls res.send, so a retained monkey-patch would emit no event for them. The suite mocks @vercel/analytics/server rather than overriding res.send. The exported isAnalyticsServerModule guard is unit-tested with null, undefined, primitives, functions, and objects whose track is not callable."
     },
     "AC-3": {
       "status": "covered",

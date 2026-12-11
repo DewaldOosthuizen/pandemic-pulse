@@ -29,7 +29,9 @@
       `duration` populated as strings, for both the success (200) and the error (500)
       case (AC-1, AC-5).
 - [ ] The test must observe the tracker only through the response `finish` event and
-      must not add or rely on an overridden `res.send` function (AC-2).
+      must not add or rely on an overridden `res.send` function (AC-2). It also
+      unit-tests the exported `isAnalyticsServerModule` guard for non-object exports
+      and objects without a callable `track()`.
 
 ## Verification
 
