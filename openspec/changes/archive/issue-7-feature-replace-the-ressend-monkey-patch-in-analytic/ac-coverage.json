@@ -4,23 +4,23 @@
   "claims": {
     "AC-1": {
       "status": "covered",
-      "note": ""
+      "note": "The middleware tracks every finished response with no status guard, and the suite drives /success, /json, /end and /stream (200) plus /error (500), each asserting exactly one track call with the observed status code (backend/src/app/__tests__/analyticsMiddleware.test.ts). A rejection test also asserts a failing track() still completes the request with 200 and logs 'Failed to track analytics'."
     },
     "AC-2": {
       "status": "covered",
-      "note": ""
+      "note": "/end uses res.status(200).end('ok') and /stream uses res.write/res.end, neither of which calls res.send, so a retained monkey-patch would emit no event for them. The suite mocks @vercel/analytics/server rather than overriding res.send."
     },
     "AC-3": {
       "status": "covered",
-      "note": ""
+      "note": "cd backend && npm run lint exits 0 (verified in this change)."
     },
     "AC-4": {
       "status": "covered",
-      "note": ""
+      "note": "backend/src/app/middleware/analyticsMiddleware.ts registers only a single res.once('finish', ...) listener and contains no res.send assignment or originalSend reference, so the middleware is agnostic of the handler's response method."
     },
     "AC-5": {
       "status": "covered",
-      "note": ""
+      "note": "Every request test asserts track('API Request', { endpoint, method, statusCode, duration }) with a numeric-string duration; the /success, /json, /end, /stream and /error cases all pass."
     }
   }
 }

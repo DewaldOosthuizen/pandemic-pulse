@@ -15,7 +15,7 @@
       (no-floating-promises rule).
 - [ ] Confirm the rewritten middleware no longer references `res.send` or
       `originalSend` — the monkey-patch is gone and the middleware is agnostic of the
-      handler's response method.
+      handler's response method (AC-4).
 - [ ] `cd backend && npm run lint` exits 0 (eslint src/**/*.ts) (AC-3).
 
 ## Unit test — backend/src/app/__tests__/analyticsMiddleware.test.ts (new file)

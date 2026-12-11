@@ -141,9 +141,28 @@ exactly once per completed request with `endpoint`, `method`, `statusCode` (stri
 and `duration` (string) populated. The test observes only the `finish` event and
 never touches the overridden `res.send`.
 
+## Acceptance criteria
+
+- AC-1: Analytics events fire for both successful responses (status < 400) and error
+  responses (status >= 400), each with the correct measured duration and status code.
+- AC-2: The new test drives the middleware only through the response `finish` event and
+  does not add or rely on an overridden `res.send`, so a retained monkey-patch would
+  fail the suite.
+- AC-3: `cd backend && npm run lint` exits 0 (eslint src/**/*.ts).
+- AC-4: The rewritten middleware contains no `res.send` monkey-patch or `originalSend`
+  reference and is agnostic of the handler's response method.
+- AC-5: A tracked analytics event is emitted on a completed request with endpoint, method,
+  status code, and duration populated.
+
 ## Verification (see tasks.md)
 
 - [ ] A tracked analytics event is emitted on a completed request with endpoint, method,
       status code, and duration populated (AC-5).
 - [ ] Analytics events fire for successful responses (status < 400) and error responses
       (status >= 400), each with the correct measured duration (AC-1).
+- [ ] The `/end` (`res.status(200).end('ok')`) and `/stream` (`res.write`/`res.end`)
+      routes complete without ever calling `res.send`; a retained monkey-patch would emit
+      no event for them, and the suite mocks the analytics module instead of overriding
+      `res.send` (AC-2).
+- [ ] `cd backend && npm run lint` exits 0 (AC-3).
+- [ ] The rewritten middleware contains no `res.send` or `originalSend` reference (AC-4).

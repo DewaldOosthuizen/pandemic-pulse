@@ -63,8 +63,19 @@ function buildApp(): express.Application {
   return app;
 }
 
+async function flushPromises(): Promise<void> {
+  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
+}
+
 describe('Analytics middleware (issue #7)', () => {
+  beforeEach(() => {
+    trackMock.mockReset();
+    trackMock.mockResolvedValue(undefined);
+  });
+
   afterEach(() => {
+    jest.restoreAllMocks();
     jest.clearAllMocks();
   });
 
@@ -106,5 +117,94 @@ describe('Analytics middleware (issue #7)', () => {
 
     expect(res.status).toBe(500);
     expectTrackedRequest('/error', 'GET', '500');
+  });
+
+  it('still completes the request and warns when track() rejects', async () => {
+    const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    trackMock.mockRejectedValueOnce(new Error('track failure'));
+
+    const app = buildApp();
+    const res = await request(app).get('/success');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toBe('ok');
+    expectTrackedRequest('/success', 'GET', '200');
+
+    await flushPromises();
+
+    expect(consoleLog).toHaveBeenCalledWith(expect.stringContaining('Failed to track analytics: Error: track failure'));
+  });
+
+  it('still completes the request and warns when track() throws synchronously', async () => {
+    const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    trackMock.mockImplementation(() => {
+      throw new Error('track boom');
+    });
+
+    const app = buildApp();
+    const res = await request(app).get('/success');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toBe('ok');
+    expect(trackMock).toHaveBeenCalledTimes(1);
+
+    await flushPromises();
+
+    expect(consoleLog).toHaveBeenCalledWith(
+      expect.stringContaining('Unexpected analytics bootstrap failure: Error: track boom')
+    );
+  });
+});
+
+describe('Analytics middleware (issue #7) without a track() export', () => {
+  function loadIsolatedAnalytics(factory: () => unknown): typeof import('../middleware/analyticsMiddleware') {
+    jest.resetModules();
+    jest.doMock('@vercel/analytics/server', factory);
+    return require('../middleware/analyticsMiddleware') as typeof import('../middleware/analyticsMiddleware');
+  }
+
+  function buildAppWith(middleware: express.RequestHandler): express.Application {
+    const app = express();
+    app.use(middleware);
+
+    app.get('/ok', (_req: express.Request, res: express.Response) => {
+      res.status(200).send('ok');
+    });
+
+    return app;
+  }
+
+  it('completes the request and emits no analytics event', async () => {
+    const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+
+    const isolatedMiddleware = loadIsolatedAnalytics(() => ({}));
+    const res = await request(buildAppWith(isolatedMiddleware.analyticsMiddleware)).get('/ok');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toBe('ok');
+    expect(trackMock).not.toHaveBeenCalled();
+
+    await flushPromises();
+
+    expect(consoleLog).toHaveBeenCalledWith(
+      expect.stringContaining('Vercel analytics module loaded without a track() export')
+    );
+  });
+
+  it('still completes the request when the analytics SDK fails to load', async () => {
+    const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+
+    const isolatedMiddleware = loadIsolatedAnalytics(() => {
+      throw new Error('sdk boom');
+    });
+    const res = await request(buildAppWith(isolatedMiddleware.analyticsMiddleware)).get('/ok');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toBe('ok');
+    expect(trackMock).not.toHaveBeenCalled();
+
+    await flushPromises();
+
+    expect(consoleLog).toHaveBeenCalledWith(expect.stringContaining('Vercel analytics SDK unavailable'));
   });
 });
