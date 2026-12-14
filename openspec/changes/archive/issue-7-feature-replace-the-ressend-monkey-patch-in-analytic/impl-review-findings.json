@@ -1,0 +1,65 @@
+{
+  "round": 2,
+  "history": [
+    [
+      "192d554f"
+    ],
+    []
+  ],
+  "findings": [
+    {
+      "id": "192d554f",
+      "title": "New analytics test cannot detect a retained res.send monkey-patch",
+      "severity": "major",
+      "status": "resolved",
+      "raised_round": 1,
+      "file": "backend/src/app/__tests__/analyticsMiddleware.test.ts",
+      "line": 71,
+      "problem": "Every route in the test app terminates through res.send: /success calls res.status(200).send('ok') (line 30), /json calls res.json() (line 34) and Express 5's res.json ends with return this.send(body) (node_modules/express/lib/response.js:239-253), and the /error handler also ends with res.status(500).json(...) (line 44), which likewise funnels through res.send. Consequently the suite would pass against a partial implementation that removed only the statusCode < 400 guard but kept the res.send monkey-patch, so it does not prove the middleware is finish-driven and does not enforce the issue's core change. The test also never uses a transport that bypasses res.send (res.end, raw streams), which is the actual class of bug the issue describes.",
+      "fix": "Add a route that completes the response without res.send \u2014 e.g. app.get('/end', (_req, res) => { res.status(200).end('ok'); }) \u2014 drive it with supertest, and assert track was called exactly once with statusCode '200', endpoint '/end', method 'GET' and a numeric-string duration. Optionally add a stream-based route for the same reason. Keep the existing res.json case as coverage, but do not rely on it to prove the monkey-patch is gone. Re-run the full backend suite and lint after the addition.",
+      "evidence": "backend/src/app/__tests__/analyticsMiddleware.test.ts:42-51 defines /end (res.status(200).end('ok')) and /stream (res.write('chunk'); res.end('done')) with comments stating a retained monkey-patch would emit no event; :87-100 assert exactly one track() call for each route. backend/src/app/middleware/analyticsMiddleware.ts:56-92 contains no res.send assignment; it only registers res.once('finish').",
+      "regressions": 0,
+      "defence_thread": [
+        {
+          "round": 2,
+          "role": "impl",
+          "kind": "not-locally-verifiable",
+          "text": "no evidence supplied to waive a high/critical finding",
+          "evidence": "",
+          "ruling": null,
+          "ruling_rationale": ""
+        }
+      ],
+      "author_note": "fixed",
+      "owner": "agent",
+      "waiver": ""
+    },
+    {
+      "id": "20b3d35f",
+      "title": "Error-path test omits endpoint and method assertions",
+      "severity": "minor",
+      "status": "resolved",
+      "raised_round": 1,
+      "file": "backend/src/app/__tests__/analyticsMiddleware.test.ts",
+      "line": 85,
+      "problem": "tasks.md requires asserting endpoint, method, statusCode and duration for both the 200 and the 500 case. The error test (line 85-93) asserts only statusCode '500' and the duration shape, so a regression that reported the wrong endpoint or method on error responses would not be caught.",
+      "fix": "In the error test, assert properties.endpoint === '/error', properties.method === 'GET', properties.statusCode === '500' and the duration shape, ideally via a shared assertion helper used by all three tests (the existing expectDuration helper is currently used only in this one test while the other two inline the same two duration assertions).",
+      "evidence": "backend/src/app/__tests__/analyticsMiddleware.test.ts:103-108 calls expectTrackedRequest('/error', 'GET', '500'); the helper at :18-28 asserts properties.endpoint, properties.method, properties.statusCode and properties.duration.",
+      "regressions": 0,
+      "defence_thread": [
+        {
+          "round": 2,
+          "role": "impl",
+          "kind": "fixed",
+          "text": "",
+          "evidence": "",
+          "ruling": null,
+          "ruling_rationale": ""
+        }
+      ],
+      "author_note": "fixed",
+      "owner": "agent",
+      "waiver": ""
+    }
+  ]
+}

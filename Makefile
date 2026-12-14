@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help install install-ci start build build-backend build-frontend test test-backend test-frontend lint lint-backend lint-frontend format-check ci clean
+.PHONY: help install install-ci start build build-backend build-frontend test test-backend test-frontend lint lint-backend lint-frontend format-check ci clean ensure-deps help
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*##' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*##"}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -37,7 +37,11 @@ test-backend: ## Run backend tests
 test-frontend: ## Run frontend tests in headless Chrome
 	cd frontend && CHROME_BIN=$(CHROME_BIN) npm run test:ci
 
-lint: lint-backend lint-frontend ## Lint both applications
+ensure-deps: ## Install application dependencies when missing
+	@if [ ! -x backend/node_modules/.bin/eslint ]; then cd backend && npm ci; fi
+	@if [ ! -x frontend/node_modules/.bin/ng ]; then cd frontend && npm ci; fi
+
+lint: ensure-deps lint-backend lint-frontend ## Lint both applications
 
 lint-backend: ## Lint backend source
 	cd backend && npm run lint
