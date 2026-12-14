@@ -50,10 +50,17 @@ async function getAnalyticsTrack(): Promise<AnalyticsTrack | null> {
 /**
  * Whether a request is a CORS preflight rather than an API call.
  *
- * Preflights carry Access-Control-Request-Method and are answered by the CORS
- * middleware with a 204, so they should not be counted as API requests.
+ * Preflights are OPTIONS requests carrying Access-Control-Request-Method and
+ * are answered by the CORS middleware with a 204, so they should not be counted
+ * as API requests. The header is client-supplied, so the method must also be
+ * OPTIONS: a normal request carrying the header is still an API call and must
+ * be tracked.
  */
 function isCorsPreflight(req: express.Request): boolean {
+  if (req.method !== 'OPTIONS') {
+    return false;
+  }
+
   const requestMethod = req.headers['access-control-request-method'];
   return Array.isArray(requestMethod) ? requestMethod.length > 0 : requestMethod !== undefined;
 }
@@ -68,34 +75,47 @@ function isCorsPreflight(req: express.Request): boolean {
  * analytics event is emitted per completed request with the real measured
  * duration and status code.
  *
+ * The SDK import is started before the handler runs so a cold instance cannot
+ * lose the event when the response finishes before the import resolves; the
+ * cached promise is reused by the finish listener, which supplies only the
+ * measured status and duration.
+ *
  * Custom events are available for Pro and Enterprise Vercel plans.
  * For free/hobby tiers, the track() calls will be no-ops.
  *
  * CORS preflight requests (OPTIONS carrying Access-Control-Request-Method) are
- * excluded: the CORS middleware answers those itself with a 204, and counting
- * them as API requests would inflate the metric with browser handshakes.
+ * excluded at registration: the CORS middleware answers those itself with a
+ * 204, and counting them as API requests would inflate the metric with browser
+ * handshakes.
  *
  * Register this before the body parsers in server.ts so a body-parser 400
  * (malformed JSON/form body) still reaches the 'finish' listener and is tracked.
  */
 export function analyticsMiddleware(req: express.Request, res: express.Response, next: express.NextFunction): void {
   const startTime = Date.now();
+  const isPreflight = isCorsPreflight(req);
+
+  // Preflights are browser handshakes rather than API calls; skip them so the
+  // "API Request" metric reflects real traffic.
+  if (isPreflight) {
+    next();
+    return;
+  }
+
+  // Start the SDK import before next() so a cold start has time to complete
+  // before the response finishes. The promise is cached, and the finish
+  // listener below only adds the measured status and duration.
+  const trackPromise = getAnalyticsTrack();
 
   // Fires once when the response has fully completed. Express emits 'finish' for
   // every transport shape — res.send, res.json, res.end, streams — and for every
   // final status code, so this listener covers every request path without the
   // middleware knowing anything about which method the handler used.
   res.once('finish', () => {
-    // Preflights are browser handshakes rather than API calls; skip them so the
-    // "API Request" metric reflects real traffic.
-    if (isCorsPreflight(req)) {
-      return;
-    }
-
     const duration = Date.now() - startTime;
     const statusCode = res.statusCode;
 
-    void getAnalyticsTrack()
+    void trackPromise
       .then((track) => {
         if (!track) {
           return;

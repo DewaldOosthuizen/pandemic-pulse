@@ -136,6 +136,27 @@ describe('Analytics middleware (issue #7)', () => {
     expectTrackedRequest('/cors', 'GET', '200');
   });
 
+  it('tracks a non-OPTIONS request that carries a preflight header', async () => {
+    const app = express();
+    app.use(analyticsMiddleware);
+    app.use(cors({ origin: 'http://example.com', methods: ['GET', 'POST'], allowedHeaders: ['Content-Type'] }));
+    app.post('/cors-body', (_req: express.Request, res: express.Response) => {
+      res.status(201).json({ ok: true });
+    });
+
+    // The header alone is client-supplied; only an OPTIONS preflight may be
+    // skipped, so this normal request must still be counted.
+    const res = await request(app)
+      .post('/cors-body')
+      .set('Origin', 'http://example.com')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Content-Type', 'application/json')
+      .send({ ok: true });
+
+    expect(res.status).toBe(201);
+    expectTrackedRequest('/cors-body', 'POST', '201');
+  });
+
   it('tracks an error response (statusCode >= 400) exactly once with the request details', async () => {
     const app = buildApp();
     const res = await request(app).get('/error');
@@ -356,5 +377,38 @@ describe('Analytics middleware in the real Server (issue #7)', () => {
     expect(properties.method).toBe('POST');
     expect(properties.statusCode).toBe(String(res.status));
     expect(Number(properties.duration)).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('Analytics middleware (issue #7) import timing', () => {
+  it('starts the SDK import before the response finishes on a cold start', async () => {
+    jest.resetModules();
+
+    const importStarted = jest.fn();
+    const track = jest.fn().mockResolvedValue(undefined);
+    jest.doMock('@vercel/analytics/server', () => {
+      importStarted();
+      return { track };
+    });
+
+    const { analyticsMiddleware: freshMiddleware } =
+      require('../middleware/analyticsMiddleware') as typeof import('../middleware/analyticsMiddleware');
+
+    // Drive the middleware against a response that is never finished: the SDK
+    // import must already have started while the middleware ran. The previous
+    // implementation began the import inside the 'finish' listener, so it would
+    // not observe an import here and a fast cold-start response could lose it.
+    const res = {
+      statusCode: 200,
+      once: (_event: string, _listener: () => void): void => undefined,
+    } as unknown as express.Response;
+    const next = jest.fn();
+
+    freshMiddleware({ method: 'GET', path: '/direct', headers: {} } as express.Request, res, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    await flushPromises();
+
+    expect(importStarted).toHaveBeenCalledTimes(1);
   });
 });
