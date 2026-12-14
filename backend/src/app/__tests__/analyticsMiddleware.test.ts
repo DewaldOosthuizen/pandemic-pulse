@@ -3,6 +3,7 @@ import request from 'supertest';
 import cors from 'cors';
 import express from 'express';
 import { track } from '@vercel/analytics/server';
+import Server from '../server';
 
 // Mock the Vercel analytics server module so track() is a jest spy. The
 // middleware imports this module dynamically, and jest applies the mock to
@@ -329,5 +330,31 @@ describe('Analytics middleware (issue #7) with an isolated track() export', () =
       'API Request',
       expect.objectContaining({ endpoint: '/ok', method: 'GET', statusCode: '200' })
     );
+  });
+});
+
+describe('Analytics middleware in the real Server (issue #7)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('tracks a body-parser 400 when analytics is registered before the body parsers', async () => {
+    const server = new Server();
+
+    const res = await request(server.app).post('/json-body').set('Content-Type', 'application/json').send('{ not json');
+
+    expect(res.status).toBeGreaterThanOrEqual(400);
+
+    // server.ts mounts analyticsMiddleware before express.json(), so the
+    // 'finish' listener must fire for the error response. The global error
+    // handler rewrites the body-parser 400 to a 500; assert the tracked status
+    // matches the terminal response so this test does not depend on that rewrite.
+    expect(trackMock).toHaveBeenCalledTimes(1);
+    const [eventName, properties] = trackMock.mock.calls[0];
+    expect(eventName).toBe('API Request');
+    expect(properties.endpoint).toBe('/json-body');
+    expect(properties.method).toBe('POST');
+    expect(properties.statusCode).toBe(String(res.status));
+    expect(Number(properties.duration)).toBeGreaterThanOrEqual(0);
   });
 });
