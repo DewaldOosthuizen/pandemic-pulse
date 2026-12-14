@@ -116,12 +116,15 @@ class Server {
     });
     this.app.use(helmet());
     log.info(() => 'Helmet security headers registered');
+    // Analytics must be registered before the body parsers: body-parser answers a
+    // malformed JSON/form body by calling next(err) with a 400, which would skip a
+    // middleware mounted after it and leave that response untracked.
+    log.info(() => 'Vercel Analytics middleware registered');
+    this.app.use(analyticsMiddleware);
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: false }));
     log.info(() => 'Global rate limiter registered (30 req/IP/60s)');
     this.app.use(globalLimiter);
-    log.info(() => 'Vercel Analytics middleware registered');
-    this.app.use(analyticsMiddleware);
 
     if (process.env.APPSETTING_ENABLE_CORS === 'true') {
       log.info(() => 'Enabling CORS...');

@@ -175,8 +175,25 @@ describe('Analytics middleware (issue #7)', () => {
     await flushPromises();
 
     expect(consoleLog).toHaveBeenCalledWith(
-      expect.stringContaining('Unexpected analytics bootstrap failure: Error: track boom')
+      expect.stringContaining('Unexpected analytics tracking failure: Error: track boom')
     );
+  });
+
+  it('tracks a 400 from a malformed JSON body when analytics is registered before the body parsers', async () => {
+    // Mirrors server.ts: analyticsMiddleware must run before express.json(), because
+    // body-parser calls next(err) with a 400 for a malformed body and a middleware
+    // mounted after it would never observe the response finish.
+    const app = express();
+    app.use(analyticsMiddleware);
+    app.use(express.json());
+    app.post('/json-body', (_req: express.Request, res: express.Response) => {
+      res.status(200).json({ ok: true });
+    });
+
+    const res = await request(app).post('/json-body').set('Content-Type', 'application/json').send('{ not json');
+
+    expect(res.status).toBe(400);
+    expectTrackedRequest('/json-body', 'POST', '400');
   });
 });
 
@@ -287,12 +304,9 @@ describe('Analytics middleware (issue #7) without a track() export', () => {
   });
 
   it('still completes the request when the analytics SDK fails to load', async () => {
-    await runWithoutTrack(
-      () => {
-        throw new Error('sdk boom');
-      },
-      'Vercel analytics SDK unavailable'
-    );
+    await runWithoutTrack(() => {
+      throw new Error('sdk boom');
+    }, 'Vercel analytics SDK unavailable');
   });
 });
 
