@@ -1,5 +1,6 @@
 // Tests for issue #7 - FEATURE: Replace the res.send monkey-patch in analyticsMiddleware
 import request from 'supertest';
+import cors from 'cors';
 import express from 'express';
 import { track } from '@vercel/analytics/server';
 
@@ -111,6 +112,29 @@ describe('Analytics middleware (issue #7)', () => {
     expectTrackedRequest('/stream', 'GET', '200');
   });
 
+  it('does not count CORS preflight requests as API requests', async () => {
+    const app = express();
+    app.use(analyticsMiddleware);
+    app.use(cors({ origin: 'http://example.com', methods: ['GET', 'POST'], allowedHeaders: ['Content-Type'] }));
+    app.get('/cors', (_req: express.Request, res: express.Response) => {
+      res.status(200).json({ ok: true });
+    });
+
+    const preflight = await request(app)
+      .options('/cors')
+      .set('Origin', 'http://example.com')
+      .set('Access-Control-Request-Method', 'GET');
+
+    expect(preflight.status).toBe(204);
+    expect(trackMock).not.toHaveBeenCalled();
+
+    // A real cross-origin request with the same Origin still counts.
+    const actual = await request(app).get('/cors').set('Origin', 'http://example.com');
+
+    expect(actual.status).toBe(200);
+    expectTrackedRequest('/cors', 'GET', '200');
+  });
+
   it('tracks an error response (statusCode >= 400) exactly once with the request details', async () => {
     const app = buildApp();
     const res = await request(app).get('/error');
@@ -171,6 +195,11 @@ describe('isAnalyticsServerModule', () => {
   it('rejects an object whose track export is not callable', () => {
     expect(isAnalyticsServerModule({ track: 'track' })).toBe(false);
   });
+
+  it('rejects a function export even when it exposes a callable track', () => {
+    const trackSpy = jest.fn();
+    expect(isAnalyticsServerModule(Object.assign(() => undefined, { track: trackSpy }))).toBe(false);
+  });
 });
 
 describe('Analytics middleware (issue #7) without a track() export', () => {
@@ -191,54 +220,48 @@ describe('Analytics middleware (issue #7) without a track() export', () => {
     return app;
   }
 
-  it('completes the request and emits no analytics event', async () => {
+  /**
+   * Drives one request through a freshly loaded middleware instance and asserts
+   * it completed and logged the expected warning. The factory runs in a fresh
+   * module registry, so the top-level trackMock is bound to the old registry
+   * and cannot prove the fresh middleware did not track; these tests therefore
+   * assert the disabled-path warning (and, for the no-track fixture, the
+   * module shape).
+   */
+  async function runWithoutTrack(factory: () => unknown, expectedLogFragment: string): Promise<void> {
     const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined);
 
-    const isolatedMiddleware = loadIsolatedAnalytics(() => ({}));
-    const res = await request(buildAppWith(isolatedMiddleware.analyticsMiddleware)).get('/ok');
+    try {
+      const isolatedMiddleware = loadIsolatedAnalytics(factory);
+      const res = await request(buildAppWith(isolatedMiddleware.analyticsMiddleware)).get('/ok');
 
-    expect(res.status).toBe(200);
-    expect(res.text).toBe('ok');
-    expect(trackMock).not.toHaveBeenCalled();
+      expect(res.status).toBe(200);
+      expect(res.text).toBe('ok');
 
-    await flushPromises();
+      await flushPromises();
 
-    expect(consoleLog).toHaveBeenCalledWith(
-      expect.stringContaining('Vercel analytics module loaded without a track() export')
-    );
+      expect(consoleLog).toHaveBeenCalledWith(expect.stringContaining(expectedLogFragment));
+    } finally {
+      consoleLog.mockRestore();
+    }
+  }
+
+  it('disables analytics when the analytics module has no track() export', async () => {
+    await runWithoutTrack(() => ({}), 'Vercel analytics module loaded without a track() export');
+
+    // The factory exports no tracker, so there is no fresh track spy to assert
+    // on; verify the fixture shape instead of the stale top-level spy.
+    const freshModule = jest.requireMock('@vercel/analytics/server') as { track?: unknown };
+    expect(freshModule.track).toBeUndefined();
   });
 
   it('disables analytics when the analytics module export is not an object', async () => {
-    const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined);
-
-    const isolatedMiddleware = loadIsolatedAnalytics(() => () => undefined);
-    const res = await request(buildAppWith(isolatedMiddleware.analyticsMiddleware)).get('/ok');
-
-    expect(res.status).toBe(200);
-    expect(res.text).toBe('ok');
-    expect(trackMock).not.toHaveBeenCalled();
-
-    await flushPromises();
-
-    expect(consoleLog).toHaveBeenCalledWith(
-      expect.stringContaining('Vercel analytics module loaded without a track() export')
-    );
+    await runWithoutTrack(() => () => undefined, 'Vercel analytics module loaded without a track() export');
   });
 
   it('still completes the request when the analytics SDK fails to load', async () => {
-    const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined);
-
-    const isolatedMiddleware = loadIsolatedAnalytics(() => {
+    await runWithoutTrack(() => {
       throw new Error('sdk boom');
-    });
-    const res = await request(buildAppWith(isolatedMiddleware.analyticsMiddleware)).get('/ok');
-
-    expect(res.status).toBe(200);
-    expect(res.text).toBe('ok');
-    expect(trackMock).not.toHaveBeenCalled();
-
-    await flushPromises();
-
-    expect(consoleLog).toHaveBeenCalledWith(expect.stringContaining('Vercel analytics SDK unavailable'));
+    }, 'Vercel analytics SDK unavailable');
   });
 });
