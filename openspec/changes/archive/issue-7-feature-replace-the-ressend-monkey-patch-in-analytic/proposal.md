@@ -5,10 +5,11 @@
 `backend/src/app/middleware/analyticsMiddleware.ts` tracks API requests by swizzling
 `res.send` at runtime: it saves the original `res.send`, overrides it, and fires the
 Vercel analytics `track()` call from inside the override. That means an event is only
-emitted for route handlers that eventually call `res.send(...)`. Responses sent via
-`res.json()`, `res.end()`, streaming responses, or handlers that exit early (for
-example an error handler that never reaches the overridden method) emit no analytics
-event at all, and the middleware is hard to unit-test because its behaviour depends on
+emitted for route handlers that eventually call `res.send(...)`. Responses completed
+with `res.end()`, streaming responses, or handlers that exit early (for example an
+error handler that never reaches the overridden method) emit no analytics event at
+all — `res.json()` was covered only incidentally, because Express delegates it to
+`res.send` — and the middleware is hard to unit-test because its behaviour depends on
 the overridden function. The fix replaces the monkey-patch with a listener on the
 response `finish` event; Express emits `finish` for every response shape and every
 final status code, so exactly one analytics event is emitted per completed request
@@ -25,8 +26,9 @@ response method the handler used.
 replacement at line 55. `duration` (line 56) and `statusCode` (line 57) are computed
 inside the replacement, and the track call is wrapped in `if (statusCode < 400)`
 (line 59), so events are only emitted when the handler's transport lands on the
-overridden method. `res.json()`, `res.end()`, streams, and error paths that do not run
-the overridden `res.send` never produce an event, and the `res.send` swizzle is itself
+overridden method. `res.end()`, streams, and error paths that do not run the
+overridden `res.send` never produce an event (`res.json()` was tracked only because
+Express delegates it to `res.send`), and the `res.send` swizzle is itself
 untestable without reimplementing the override inside a test.
 
 **Fix:** Replace the `res.send` swizzle with a single `res.once('finish', ...)`
@@ -80,7 +82,7 @@ export function analyticsMiddleware(req: express.Request, res: express.Response,
 }
 ```
 
-**After** (`backend/src/app/middleware/analyticsMiddleware.ts`, lines 50-58; the rewritten `analyticsMiddleware` function):
+**After** (`backend/src/app/middleware/analyticsMiddleware.ts`, lines 81-123; the rewritten `analyticsMiddleware` function as shipped, including the CORS preflight skip added during review):
 
 ```typescript
 export function analyticsMiddleware(req: express.Request, res: express.Response, next: express.NextFunction): void {
@@ -91,6 +93,12 @@ export function analyticsMiddleware(req: express.Request, res: express.Response,
   // final status code, so this listener covers every request path without the
   // middleware knowing anything about which method the handler used.
   res.once('finish', () => {
+    // Preflights are browser handshakes rather than API calls; skip them so the
+    // "API Request" metric reflects real traffic.
+    if (isCorsPreflight(req)) {
+      return;
+    }
+
     const duration = Date.now() - startTime;
     const statusCode = res.statusCode;
 
@@ -114,7 +122,7 @@ export function analyticsMiddleware(req: express.Request, res: express.Response,
           });
       })
       .catch((err: unknown) => {
-        log.warn(() => `Unexpected analytics bootstrap failure: ${String(err)}`);
+        log.warn(() => `Unexpected analytics tracking failure: ${String(err)}`);
       });
   });
 

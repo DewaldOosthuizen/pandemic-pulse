@@ -74,6 +74,9 @@ function isCorsPreflight(req: express.Request): boolean {
  * CORS preflight requests (OPTIONS carrying Access-Control-Request-Method) are
  * excluded: the CORS middleware answers those itself with a 204, and counting
  * them as API requests would inflate the metric with browser handshakes.
+ *
+ * Register this before the body parsers in server.ts so a body-parser 400
+ * (malformed JSON/form body) still reaches the 'finish' listener and is tracked.
  */
 export function analyticsMiddleware(req: express.Request, res: express.Response, next: express.NextFunction): void {
   const startTime = Date.now();
@@ -112,7 +115,7 @@ export function analyticsMiddleware(req: express.Request, res: express.Response,
           });
       })
       .catch((err: unknown) => {
-        log.warn(() => `Unexpected analytics bootstrap failure: ${String(err)}`);
+        log.warn(() => `Unexpected analytics tracking failure: ${String(err)}`);
       });
   });
 
