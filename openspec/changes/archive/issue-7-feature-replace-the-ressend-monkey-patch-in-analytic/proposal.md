@@ -82,27 +82,34 @@ export function analyticsMiddleware(req: express.Request, res: express.Response,
 }
 ```
 
-**After** (`backend/src/app/middleware/analyticsMiddleware.ts`, lines 81-123; the rewritten `analyticsMiddleware` function as shipped, including the CORS preflight skip added during review):
+**After** (`backend/src/app/middleware/analyticsMiddleware.ts`, lines 94-143; the rewritten `analyticsMiddleware` function as shipped, including the CORS preflight skip and the pre-`next()` SDK import added during review):
 
 ```typescript
 export function analyticsMiddleware(req: express.Request, res: express.Response, next: express.NextFunction): void {
   const startTime = Date.now();
+  const isPreflight = isCorsPreflight(req);
+
+  // Preflights are browser handshakes rather than API calls; skip them so the
+  // "API Request" metric reflects real traffic.
+  if (isPreflight) {
+    next();
+    return;
+  }
+
+  // Start the SDK import before next() so a cold start has time to complete
+  // before the response finishes. The promise is cached, and the finish
+  // listener below only adds the measured status and duration.
+  const trackPromise = getAnalyticsTrack();
 
   // Fires once when the response has fully completed. Express emits 'finish' for
   // every transport shape — res.send, res.json, res.end, streams — and for every
   // final status code, so this listener covers every request path without the
   // middleware knowing anything about which method the handler used.
   res.once('finish', () => {
-    // Preflights are browser handshakes rather than API calls; skip them so the
-    // "API Request" metric reflects real traffic.
-    if (isCorsPreflight(req)) {
-      return;
-    }
-
     const duration = Date.now() - startTime;
     const statusCode = res.statusCode;
 
-    void getAnalyticsTrack()
+    void trackPromise
       .then((track) => {
         if (!track) {
           return;
@@ -175,5 +182,13 @@ never touches the overridden `res.send`.
       no event for them, and the suite mocks the analytics module instead of overriding
       `res.send` (AC-2). The exported `isAnalyticsServerModule` guard is also
       unit-tested for non-object exports and objects without a callable `track()`.
+- [ ] The CORS preflight test registers the middleware before the `cors` middleware, sends
+      an `OPTIONS` preflight carrying `Access-Control-Request-Method` and expects no
+      `track()` call, then sends a normal request with the same Origin and expects exactly
+      one tracked event; a non-OPTIONS request carrying the same header must still be
+      tracked (test line 116).
+- [ ] The import-timing test loads the middleware freshly with a mock that records when
+      the SDK import begins and asserts the import started before the response finished,
+      so a cold start cannot lose the event (test line 384).
 - [ ] `cd backend && npm run lint` exits 0 (AC-3).
 - [ ] The rewritten middleware contains no `res.send` or `originalSend` reference (AC-4).
