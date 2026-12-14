@@ -130,6 +130,8 @@ export function analyticsMiddleware(req: express.Request, res: express.Response,
 }
 ```
 
+The shipped wiring registers this middleware before `express.json()`/`express.urlencoded()` in `server.ts` (lines 123-125) so a body-parser 400 still fires the `finish` listener. The global error handler rewrites that body-parser 400 to a 500, so the status analytics records is the terminal response status.
+
 ### Issue 2 — No unit test verifies the finish-based tracker
 
 **File:** `backend/src/app/__tests__/analyticsMiddleware.test.ts` (new file)
