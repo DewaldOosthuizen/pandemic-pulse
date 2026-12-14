@@ -202,66 +202,118 @@ describe('isAnalyticsServerModule', () => {
   });
 });
 
-describe('Analytics middleware (issue #7) without a track() export', () => {
-  function loadIsolatedAnalytics(factory: () => unknown): typeof import('../middleware/analyticsMiddleware') {
-    jest.resetModules();
-    jest.doMock('@vercel/analytics/server', factory);
-    return require('../middleware/analyticsMiddleware') as typeof import('../middleware/analyticsMiddleware');
+interface IsolatedAnalytics {
+  middleware: typeof import('../middleware/analyticsMiddleware');
+  freshModule: unknown;
+}
+
+function loadIsolatedAnalytics(factory: () => unknown): IsolatedAnalytics {
+  jest.resetModules();
+  jest.doMock('@vercel/analytics/server', factory);
+  const middleware = require('../middleware/analyticsMiddleware') as typeof import('../middleware/analyticsMiddleware');
+
+  let freshModule: unknown;
+  try {
+    freshModule = jest.requireMock('@vercel/analytics/server');
+  } catch {
+    // The factory threw while the middleware loaded the SDK, so there is no
+    // module shape to inspect; the warning log is the observable evidence.
+    freshModule = undefined;
   }
 
-  function buildAppWith(middleware: express.RequestHandler): express.Application {
-    const app = express();
-    app.use(middleware);
+  return { middleware, freshModule };
+}
 
-    app.get('/ok', (_req: express.Request, res: express.Response) => {
-      res.status(200).send('ok');
-    });
+function buildAppWith(middleware: express.RequestHandler): express.Application {
+  const app = express();
+  app.use(middleware);
 
-    return app;
-  }
+  app.get('/ok', (_req: express.Request, res: express.Response) => {
+    res.status(200).send('ok');
+  });
 
-  /**
-   * Drives one request through a freshly loaded middleware instance and asserts
-   * it completed and logged the expected warning. The factory runs in a fresh
-   * module registry, so the top-level trackMock is bound to the old registry
-   * and cannot prove the fresh middleware did not track; these tests therefore
-   * assert the disabled-path warning (and, for the no-track fixture, the
-   * module shape).
-   */
-  async function runWithoutTrack(factory: () => unknown, expectedLogFragment: string): Promise<void> {
-    const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+  return app;
+}
 
-    try {
-      const isolatedMiddleware = loadIsolatedAnalytics(factory);
-      const res = await request(buildAppWith(isolatedMiddleware.analyticsMiddleware)).get('/ok');
+/**
+ * Drives one request through a freshly loaded middleware instance and asserts
+ * it completed and logged the expected warning. The optional assertion receives
+ * the fresh module shape from the isolated registry, so tests can inspect the
+ * tracker the fresh instance would use instead of the stale top-level trackMock.
+ */
+async function runWithoutTrack(
+  factory: () => unknown,
+  expectedLogFragment: string,
+  assertFreshModule?: (freshModule: unknown) => void
+): Promise<void> {
+  const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined);
 
-      expect(res.status).toBe(200);
-      expect(res.text).toBe('ok');
+  try {
+    const isolated = loadIsolatedAnalytics(factory);
 
-      await flushPromises();
-
-      expect(consoleLog).toHaveBeenCalledWith(expect.stringContaining(expectedLogFragment));
-    } finally {
-      consoleLog.mockRestore();
+    if (assertFreshModule) {
+      assertFreshModule(isolated.freshModule);
     }
+
+    const res = await request(buildAppWith(isolated.middleware.analyticsMiddleware)).get('/ok');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toBe('ok');
+
+    await flushPromises();
+
+    expect(consoleLog).toHaveBeenCalledWith(expect.stringContaining(expectedLogFragment));
+  } finally {
+    consoleLog.mockRestore();
   }
+}
 
+describe('Analytics middleware (issue #7) without a track() export', () => {
   it('disables analytics when the analytics module has no track() export', async () => {
-    await runWithoutTrack(() => ({}), 'Vercel analytics module loaded without a track() export');
-
-    // The factory exports no tracker, so there is no fresh track spy to assert
-    // on; verify the fixture shape instead of the stale top-level spy.
-    const freshModule = jest.requireMock('@vercel/analytics/server') as { track?: unknown };
-    expect(freshModule.track).toBeUndefined();
+    await runWithoutTrack(
+      () => ({}),
+      'Vercel analytics module loaded without a track() export',
+      (freshModule) => {
+        expect((freshModule as { track?: unknown }).track).toBeUndefined();
+      }
+    );
   });
 
   it('disables analytics when the analytics module export is not an object', async () => {
+    // The fixture exports a function with no track property, so the disabled-path
+    // warning is the observable evidence; the unit tests above cover a function
+    // export that does carry a callable track and must still be rejected.
     await runWithoutTrack(() => () => undefined, 'Vercel analytics module loaded without a track() export');
   });
 
   it('still completes the request when the analytics SDK fails to load', async () => {
-    await runWithoutTrack(() => {
-      throw new Error('sdk boom');
-    }, 'Vercel analytics SDK unavailable');
+    await runWithoutTrack(
+      () => {
+        throw new Error('sdk boom');
+      },
+      'Vercel analytics SDK unavailable'
+    );
+  });
+});
+
+describe('Analytics middleware (issue #7) with an isolated track() export', () => {
+  it('tracks through the freshly loaded middleware instance', async () => {
+    const freshTrack = jest.fn().mockResolvedValue(undefined);
+    const isolated = loadIsolatedAnalytics(() => ({ track: freshTrack }));
+
+    const res = await request(buildAppWith(isolated.middleware.analyticsMiddleware)).get('/ok');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toBe('ok');
+
+    await flushPromises();
+
+    // Assert on the factory spy from the fresh module registry: this fails if
+    // the middleware falls back to the stale top-level instance.
+    expect(freshTrack).toHaveBeenCalledTimes(1);
+    expect(freshTrack).toHaveBeenCalledWith(
+      'API Request',
+      expect.objectContaining({ endpoint: '/ok', method: 'GET', statusCode: '200' })
+    );
   });
 });
